@@ -689,7 +689,7 @@ export function checkout(ctx) {
           <div class="campo"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="120" inputmode="email"></div>
           <div class="campo"><label for="c-telefone">Telemóvel</label><input id="c-telefone" name="telefone" type="tel" autocomplete="tel" required maxlength="20" inputmode="tel"></div>
         </div>
-        <div class="campo"><label for="c-nif">NIF para a factura <span class="campo__opcional">(opcional)</span></label><input id="c-nif" name="nif" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
+        <div class="campo"><label for="c-nif">NIF para a fatura <span class="campo__opcional">(opcional)</span></label><input id="c-nif" name="nif" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></div>
       </fieldset>
       <fieldset class="checkout__bloco">
         <legend>Entrega</legend>
@@ -875,7 +875,7 @@ export function conta(ctx) {
         ${campo('dados-nome', 'nome', 'Nome', 'type="text" autocomplete="name" maxlength="120"')}
         <div class="campos-lado">
           ${campo('dados-telefone', 'telefone', 'Telemóvel', 'type="tel" autocomplete="tel" inputmode="tel" maxlength="20"')}
-          ${campo('dados-nif', 'nif', 'NIF <span class="campo__opcional">(para a factura)</span>', 'type="text" inputmode="numeric" maxlength="12" autocomplete="off"')}
+          ${campo('dados-nif', 'nif', 'NIF <span class="campo__opcional">(para a fatura)</span>', 'type="text" inputmode="numeric" maxlength="12" autocomplete="off"')}
         </div>
         ${campo('dados-morada', 'morada', 'Morada', 'type="text" autocomplete="street-address" maxlength="160"')}
         <div class="campos-lado">

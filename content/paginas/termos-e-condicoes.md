@@ -14,7 +14,7 @@ Estas condições aplicam-se às compras feitas a partir deste site. Nada nelas 
 
 Vendemos equipamentos novos e equipamentos recondicionados ou usados. Cada ficha diz o estado do artigo: os novos vêm selados, com a garantia do fabricante; nos recondicionados e usados indicamos a capacidade, o estado da bateria e a classificação do estado exterior (a «grade»), com fotografias do próprio equipamento. Os recondicionados são peças únicas: antes de os comprar, confirme connosco a disponibilidade.
 
-As cores no seu ecrã podem não ser exactamente as do equipamento.
+As cores no seu ecrã podem não ser exatamente as do equipamento.
 
 ## Preços e portes
 
@@ -54,7 +54,7 @@ Devolvemos tudo o que pagou, incluindo os portes de envio de valor mais baixo, n
 
 A película de hidrogel aplicada na loja é um serviço prestado por completo com o seu acordo, no momento da aplicação: depois de aplicada não tem livre resolução.
 
-Isto não afecta a garantia, que se aplica a todos os artigos.
+Isto não afeta a garantia, que se aplica a todos os artigos.
 
 ## Garantia
 
@@ -74,7 +74,7 @@ As reparações são orçamentadas antes de começarem e só avançam com o seu 
 
 ## Reclamações e litígios
 
-Pode reclamar connosco por {{email}} ou no [Livro de Reclamações Electrónico](https://www.livroreclamacoes.pt/inicio). Em caso de litígio, pode recorrer a uma entidade de resolução alternativa de litígios de consumo: [ver as entidades](/resolucao-de-litigios/).
+Pode reclamar connosco por {{email}} ou no [Livro de Reclamações Eletrónico](https://www.livroreclamacoes.pt/inicio). Em caso de litígio, pode recorrer a uma entidade de resolução alternativa de litígios de consumo: [ver as entidades](/resolucao-de-litigios/).
 
 ## Lei aplicável
 

@@ -8,7 +8,7 @@ Se alguma coisa correu mal, diga-nos: {{email}} · {{whatsapp}}. Quase tudo se r
 
 ## Livro de Reclamações
 
-Pode apresentar uma reclamação no [Livro de Reclamações Electrónico](https://www.livroreclamacoes.pt/inicio).
+Pode apresentar uma reclamação no [Livro de Reclamações Eletrónico](https://www.livroreclamacoes.pt/inicio).
 
 ## Resolução alternativa de litígios
 

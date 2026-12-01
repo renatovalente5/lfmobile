@@ -18,7 +18,7 @@ Os pedidos de reparação e a simulação da retoma não ficam guardados neste s
 
 Quando faz uma encomenda no site, tratamos o nome, o email, o telemóvel, a morada de entrega (se houver envio), o NIF (se o indicar) e as observações, para:
 
-- registar, confirmar, preparar e entregar a encomenda, e emitir a factura (fundamento: execução de um contrato e obrigação legal);
+- registar, confirmar, preparar e entregar a encomenda, e emitir a fatura (fundamento: execução de um contrato e obrigação legal);
 - tratar de uma garantia, de uma desistência ou de uma reclamação (fundamento: obrigação legal).
 
 Esses dados ficam no servidor das encomendas, na Cloudflare (nos EUA, com as garantias que o quadro mais abaixo indica). Quando usa um cupão que só vale uma vez por cliente, guardamos também um código feito a partir do seu email (e não o email), para saber que já foi usado. {{privacidade.pagamento}}
@@ -46,7 +46,7 @@ Não usamos os seus dados para publicidade nem os vendemos a ninguém.
 ## Com quem partilhamos
 
 - **A transportadora**, quando há envio: o nome, a morada e o contacto necessários para a entrega.
-- **O nosso contabilista**, para a facturação, quando a lei o exige.
+- **O nosso contabilista**, para a faturação, quando a lei o exige.
 
 E os fornecedores que usamos para o site, os pagamentos, os emails e as conversas:
 
@@ -66,7 +66,7 @@ As ligações para o Instagram, o Facebook, o WhatsApp e o Google levam a sites 
 
 ## Os seus direitos
 
-Pode pedir-nos o acesso, a rectificação, o apagamento, a limitação ou a portabilidade dos seus dados, e opor-se ao seu tratamento, escrevendo para {{email}}. Respondemos no prazo de um mês. Se achar que os seus dados não foram tratados como deviam, pode apresentar queixa à Comissão Nacional de Protecção de Dados ([www.cnpd.pt](https://www.cnpd.pt)).
+Pode pedir-nos o acesso, a retificação, o apagamento, a limitação ou a portabilidade dos seus dados, e opor-se ao seu tratamento, escrevendo para {{email}}. Respondemos no prazo de um mês. Se achar que os seus dados não foram tratados como deviam, pode apresentar queixa à Comissão Nacional de Proteção de Dados ([www.cnpd.pt](https://www.cnpd.pt)).
 
 ## Crianças
 

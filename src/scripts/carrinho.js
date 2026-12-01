@@ -739,7 +739,7 @@
         } catch (_) { feito = false; }
       }
       const rotulo = $('span', b);
-      rotulo.textContent = feito ? 'Copiado' : 'Seleccione';
+      rotulo.textContent = feito ? 'Copiado' : 'Selecione';
       setTimeout(() => { rotulo.textContent = 'Copiar'; }, 2000);
     }));
 
