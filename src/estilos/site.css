@@ -803,16 +803,19 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 .nivel input:checked, .sim-radio input:checked, .opcao-entrega input:checked { border: 6px solid var(--tinta); }
 /* Em modo escuro: o preenchimento automático do Chrome punha letra branca num campo claro, e a pega do Safari
-   (aumentar a caixa de texto) ficava clara, quase invisível. */
+   (aumentar a caixa de texto) ficava clara, quase invisível. A pega só se desenha no Safari: o Chromium mantém a
+   dele igual, e com esta regra dava-lhe uma caixa de 4 px (a pega desaparecia). */
 @media (prefers-color-scheme: dark) {
   .campo input:-webkit-autofill, .campo input:-webkit-autofill:hover, .campo input:-webkit-autofill:focus, .campo textarea:-webkit-autofill, .campo select:-webkit-autofill {
     -webkit-text-fill-color: var(--tinta); caret-color: var(--tinta); box-shadow: inset 0 0 0 100vmax #e8f0fe;
   }
   .campo input[aria-invalid="true"]:-webkit-autofill { box-shadow: 0 0 0 1px var(--vermelho), inset 0 0 0 100vmax #e8f0fe; }
+}
+@media (prefers-color-scheme: dark) { @supports (font: -apple-system-body) {
   .campo textarea::-webkit-resizer {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M9.5 2.5 2.5 9.5M9.5 6 6 9.5' fill='none' stroke='%2386868D' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 3px bottom 3px / 9px 9px;
   }
-}
+} }
 .caixa--termos { font-size: .92rem; color: var(--tinta-2); }
 
 /* ---------------------------------------------------------------- ficha de artigo */
