@@ -20,6 +20,11 @@
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 
 :root {
+  /* «light dark» (aqui e na meta do layout), sem nenhum estilo escuro: o navegador das apps da Meta no Android, com
+     o telemóvel em modo escuro, escurece sozinho as páginas que não o dizem («only light» não chega). Como as cores do
+     site são todas explícitas, ele fica claro; o que o browser desenharia em escuro é desenhado aqui. */
+  color-scheme: light dark;
+
   --papel: #FFFFFF;
   --cinza: #F5F5F7;
   --cinza-2: #EDEDF0;
@@ -781,7 +786,33 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
    (lado a lado, o «Escolha primeiro a marca» ficava «Escolha pr…») */
 @media (min-width: 720px) and (max-width: 1099.98px) { .produto__info .campos-lado { grid-template-columns: minmax(0, 1fr); } }
 .caixa { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: .95rem; }
-.campo .caixa input, .caixa input { width: 20px; height: 20px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; border-radius: 4px; accent-color: var(--tinta); }
+/* A CAIXA DE MARCAR e AS BOLAS DE OPÇÃO desenhadas aqui (o browser pintava-as de escuro a quem tem o telemóvel em
+   modo escuro). A caixa: 20 px, cantos de 4 px, a tinta com o visto quando marcada. A bola: um anel e, escolhida, uma
+   borda de 6 px na tinta, que aguenta o modo de alto contraste (esse apaga os fundos). */
+.campo .caixa input, .caixa input {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none;
+  border: 1.5px solid var(--linha-campo); border-radius: 4px; background: var(--papel) center / 14px no-repeat; cursor: pointer;
+}
+.campo .caixa input:checked, .caixa input:checked {
+  border-color: var(--tinta); background-color: var(--tinta);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+.nivel input, .sim-radio input, .opcao-entrega input {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin: 0; flex: none; cursor: pointer;
+  border: 1.5px solid var(--linha-campo); border-radius: 50%; background: var(--papel); transition: border-width .15s, border-color .15s;
+}
+.nivel input:checked, .sim-radio input:checked, .opcao-entrega input:checked { border: 6px solid var(--tinta); }
+/* Em modo escuro: o preenchimento automático do Chrome punha letra branca num campo claro, e a pega do Safari
+   (aumentar a caixa de texto) ficava clara, quase invisível. */
+@media (prefers-color-scheme: dark) {
+  .campo input:-webkit-autofill, .campo input:-webkit-autofill:hover, .campo input:-webkit-autofill:focus, .campo textarea:-webkit-autofill, .campo select:-webkit-autofill {
+    -webkit-text-fill-color: var(--tinta); caret-color: var(--tinta); box-shadow: inset 0 0 0 100vmax #e8f0fe;
+  }
+  .campo input[aria-invalid="true"]:-webkit-autofill { box-shadow: 0 0 0 1px var(--vermelho), inset 0 0 0 100vmax #e8f0fe; }
+  .campo textarea::-webkit-resizer {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M9.5 2.5 2.5 9.5M9.5 6 6 9.5' fill='none' stroke='%2386868D' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 3px bottom 3px / 9px 9px;
+  }
+}
 .caixa--termos { font-size: .92rem; color: var(--tinta-2); }
 
 /* ---------------------------------------------------------------- ficha de artigo */
@@ -891,6 +922,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .seletor__procura:focus-within { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); }
 .seletor__procura .icone { color: var(--tinta-3); }
 .seletor__procura input { flex: 1; min-width: 0; border: 0; outline: none; background: none; height: 100%; }
+/* A cruz da procura desenhada aqui: a do browser ficava clara, quase invisível, em modo escuro. */
+.seletor__procura input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236A6A71' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
 .seletor__modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; max-height: 360px; overflow: auto; padding: 2px; overscroll-behavior: contain; }
 .seletor__modelos a { display: grid; justify-items: center; gap: 8px; height: 100%; padding: 12px 6px 10px; border-radius: var(--raio-m); background: var(--cinza); text-decoration: none; text-align: center; font-weight: 700; font-size: .84rem; line-height: 1.2; transition: background-color .15s, transform .15s; }
 @media (hover: hover) { .seletor__modelos a:hover { background: var(--cinza-2); transform: translateY(-1px); } }
@@ -980,7 +1016,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .rep__niveis legend { font-size: .82rem; font-weight: 800; color: var(--tinta-3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; float: left; width: 100%; }
 .nivel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--raio-m); border: 1px solid var(--linha); cursor: pointer; }
 .nivel:has(input:checked) { border-color: var(--tinta); background: var(--cinza); }
-.nivel input { width: 20px; height: 20px; margin: 0; accent-color: var(--tinta); }
 .nivel__texto { display: grid; gap: 1px; min-width: 0; }
 .nivel__texto span { font-size: .84rem; color: var(--tinta-2); }
 .nivel__preco { font-weight: 800; white-space: nowrap; }
@@ -1093,7 +1128,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (min-width: 560px) { .sim-radios { grid-template-columns: 1fr 1fr; } }
 .sim-radio { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 10px 14px; border-radius: var(--raio-m); border: 1px solid var(--linha); cursor: pointer; font-weight: 600; font-size: .95rem; }
 .sim-radio:has(input:checked) { border-color: var(--tinta); background: var(--cinza); }
-.sim-radio input { width: 20px; height: 20px; margin: 0; accent-color: var(--tinta); flex: none; }
 .barra-sim { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--margem) max(10px, env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--linha); box-shadow: 0 -8px 24px rgba(17, 17, 19, .08); }
 @media (min-width: 1000px) { .barra-sim { display: none !important; } }
 .barra-sim__aparelho { font-weight: 700; font-size: .88rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1149,7 +1183,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .entrega-escolha legend, .checkout__bloco legend { margin-bottom: 8px; }
 .opcao-entrega { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--raio-m); border: 1px solid var(--linha); background: var(--papel); cursor: pointer; }
 .opcao-entrega:has(input:checked) { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
-.opcao-entrega input { width: 20px; height: 20px; margin: 0; accent-color: var(--tinta); }
 .opcao-entrega__nome { font-weight: 600; font-size: .95rem; }
 .opcao-entrega__nome small { display: block; font-weight: 500; color: var(--tinta-3); font-size: .8rem; }
 .opcao-entrega__preco { font-weight: 800; font-size: .92rem; white-space: nowrap; }
@@ -1166,7 +1199,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .cupao__abrir::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
 .cupao[open] .cupao__abrir::after { transform: rotate(-135deg); }
 .cupao__linha { display: flex; gap: 8px; padding: 0 14px 14px; }
-.cupao__linha input { flex: 1; min-width: 0; min-height: 42px; padding: 8px 12px; border: 1px solid var(--linha-campo); border-radius: var(--raio-p); text-transform: uppercase; font-weight: 700; letter-spacing: .04em; }
+.cupao__linha input { flex: 1; min-width: 0; min-height: 42px; padding: 8px 12px; border: 1px solid var(--linha-campo); border-radius: var(--raio-p); background: var(--papel); text-transform: uppercase; font-weight: 700; letter-spacing: .04em; }
 .cupao__estado { padding: 0 14px 14px; font-size: .88rem; font-weight: 600; }
 .cupao__estado[data-tipo="ok"] { color: var(--verde); }
 .cupao__estado[data-tipo="erro"] { color: var(--vermelho); }
