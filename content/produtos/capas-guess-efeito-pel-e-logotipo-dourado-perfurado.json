@@ -1,0 +1,53 @@
+{
+  "nome": "Capas Guess Efeito Pel e Logotipo Dourado Perfurado",
+  "nomeCurto": "Capas Guess Logotipo Dourado Perfurado",
+  "marca": "Guess",
+  "fotos": [
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-71c00577",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-ed14c7ad",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-a6103b60",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-b5b88ad6",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-23933fa6",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-f8a20993",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-2c3ccaf2",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-7c0456cc",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-1fc1f92b",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-1a8a97c3",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-4f278123",
+    "capas-guess-efeito-pel-e-logotipo-dourado-perfurado-040648d6"
+  ],
+  "resumo": "Capa GUESS para iPhone compatível com MagSafe dourado perfurado",
+  "descricao": "Capa GUESS para iPhone compatível com MagSafe, efeito de couro e logotipo dourado perfurado (Castanho/ Preto/ Rosa)",
+  "preco": 29.9,
+  "estado": "novo",
+  "disponibilidade": "disponivel",
+  "caracteristicas": [
+    "Material: Pel/ polipiel",
+    "Características: Compatíbel com MagSafe"
+  ],
+  "opcoes": [
+    {
+      "nome": "Cor",
+      "valores": [
+        {
+          "nome": "Preto",
+          "suplemento": 0
+        },
+        {
+          "nome": "Castanho",
+          "suplemento": 0
+        },
+        {
+          "nome": "Rosa",
+          "suplemento": 0
+        }
+      ]
+    }
+  ],
+  "pedeModelo": true,
+  "categoria": "capas",
+  "destaque": false,
+  "novidade": true,
+  "publicado": true,
+  "ordem": 500
+}
