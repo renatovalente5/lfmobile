@@ -3,7 +3,8 @@
 # O site é o Worker «lfmobile-site» (wrangler.jsonc): os ficheiros que o build escreve em _site/,
 # nos Custom Domains lfmobile.pt e www.lfmobile.pt (o www vai para o domínio sem www, e os vídeos
 # respondem por intervalos para o iPhone: worker/www.js). Os termos do GitHub Pages não deixam lá
-# uma loja: a pré-visualização antiga reencaminha para o domínio (reencaminhar-pre-visualizacao.yml).
+# uma loja: a pré-visualização antiga reencaminha para o domínio pelo 404.html de
+# renatovalente5.github.io (desde 15 dez 2026).
 #
 # ABERTO AO GOOGLE desde 11 nov 2026: constrói-se com --producao, com os dados legais que o dono deu
 # (Leandro José Santos Florêncio, empresário em nome individual, NIF, geral.lfmobile@gmail.com, a

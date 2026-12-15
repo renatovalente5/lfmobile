@@ -9,7 +9,7 @@ encomendas (site ↔ Worker ↔ painel) em [docs/ENCOMENDAS.md](docs/ENCOMENDAS.
   (`wrangler.jsonc`, `worker/www.js`, `publicar.yml`, a cada envio para a `main` e todos os dias às
   00:15), aberto ao Google desde 11 nov 2026 (`--producao`: pára se faltar um dado que a lei pede). A pré-visualização antiga
   (https://renatovalente5.github.io/lfmobile/) reencaminha para o domínio
-  (`reencaminhar-pre-visualizacao.yml`, corrido uma vez).
+  (pelo 404.html de renatovalente5.github.io, desde 15 dez 2026).
 - **Encomendas**: `worker/encomendas/` (o Worker `lfmobile-encomendas`): regista as encomendas, manda
   os emails e, quando a Stripe estiver ligada, abre a página segura de pagamento.
 - **Painel**: `renatovalente5/lfmobile-painel`, onde o dono edita a loja sozinho.
