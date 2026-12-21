@@ -280,7 +280,10 @@ async function devolver(request, env, id) {
     } catch (e) {
       if (e && e.recusado) {
         await alterarEncomenda(env, id, (x) => { delete x.pagamento.reembolso; x.historico = [...(x.historico || []), { em: agoraISO(), estado: x.estado, por, nota: `A ifthenpay recusou o reembolso de ${eur(cents)}${e.motivo ? `: ${e.motivo}` : ''}.` }]; return {}; });
-        return json({ erro: e.semSaldo ? 'A ifthenpay ainda não tem saldo para este reembolso (o saldo junta-se a partir das 20h do dia anterior). Tente mais tarde.' : `A ifthenpay recusou o reembolso${e.motivo ? `: ${e.motivo}` : ''}.` }, 409);
+        // sem saldo (a ifthenpay só devolve com o dinheiro das vendas que ainda não transferiu; numa loja com poucas
+        // vendas, quase nunca há): diz-se logo como devolver à mão. O «Tente mais tarde» deixava o dono sem saída
+        // (21 dez 2026, LF-20261219-2RYKGU: 3 tentativas recusadas).
+        return json({ erro: e.semSaldo ? `A ifthenpay não tem saldo para devolver agora. Devolva ${eur(cents)} por MB WAY ou transferência e depois escolha «Já o devolvi à mão».` : `A ifthenpay recusou o reembolso${e.motivo ? `: ${e.motivo}` : ''}.` }, 409);
       }
       console.error('REEMBOLSO POR CONFIRMAR', id, cents, e && e.message);
       const r = await alterarEncomenda(env, id, (x) => { x.pagamento.reembolso = { em, cents, estado: 'por confirmar', por }; x.historico = [...(x.historico || []), { em: agoraISO(), estado: x.estado, por, nota: `Pedido o reembolso de ${eur(cents)} à ifthenpay, sem resposta: confirme na área de cliente dela antes de pedir outra vez.` }]; return {}; });

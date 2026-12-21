@@ -580,7 +580,7 @@ test('reembolso recusado: a tranca solta-se e diz porquê; sem resposta: fica «
   x.ifp.falhar.reembolso = 'semSaldo';
   let r = await reembolso(x, {});
   assert.equal(r.status, 409);
-  assert.match(r.json.erro, /ainda não tem saldo/);
+  assert.match(r.json.erro, /^A ifthenpay não tem saldo para devolver agora\. Devolva \d+,\d{2} € por MB WAY ou transferência e depois escolha «Já o devolvi à mão»\.$/);
   assert.equal((await x.ler()).pagamento.reembolso, undefined, 'a tranca soltou-se');
   x.ifp.falhar.reembolso = 'duvida';
   r = await reembolso(x, {});
