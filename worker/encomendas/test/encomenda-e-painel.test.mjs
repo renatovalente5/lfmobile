@@ -245,3 +245,21 @@ test('o resumo da lista leva o artigo de cada linha; um metadado antigo, sem ele
   assert.deepEqual(resumoDeMetadados('order:X', { linhas: [['A', 1, 'a']] }).linhas, [{ nome: 'A', qtd: 1, produto: 'a' }]);
   assert.deepEqual(resumoDeMetadados('order:X', { linhas: [['A', 1]] }).linhas, [{ nome: 'A', qtd: 1 }]);
 });
+
+test('metadadosDe: no pior caso (muitas linhas, textos de vários bytes) cabe em 1 000 bytes e fica ao menos a primeira linha (a fotografia da lista)', () => {
+  const bytes = (x) => new TextEncoder().encode(JSON.stringify(x)).length;
+  for (const c of ['中', '😀', 'é', 'a']) {
+    const enc = {
+      estado: 'registada', modo: 'encomenda', entrega: 'envio', total_cents: 99999999,
+      criada_em: '2026-12-21T10:00:00.000Z', actualizada_em: '2026-12-21T10:00:00.000Z',
+      cliente: { nome: c.repeat(60), telefone: '9'.repeat(20), email: c.repeat(80) },
+      pagamento: { prazo: '2026-12-21T10:00:00.000Z' },
+      linhas: Array.from({ length: 25 }, () => ({ produto: c.repeat(80), nome: c.repeat(50), qtd: 99 })),
+    };
+    const m = metadadosDe(enc);
+    assert.ok(m.linhas.length >= 1, `«${c}»: ao menos a primeira linha fica`);
+    assert.ok(m.linhas[0][2], `«${c}»: a primeira linha leva o artigo`);
+    assert.equal(m.linhas.length + m.mais, 25, `«${c}»: as que saem contam-se em «mais»`);
+    assert.ok(bytes(m) <= 1000, `«${c}»: ${bytes(m)} bytes`);
+  }
+});

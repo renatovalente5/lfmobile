@@ -158,7 +158,7 @@ export function metadadosDe(enc) {
   const bytes = (x) => new TextEncoder().encode(JSON.stringify(x)).length;
   const linhas = (enc.linhas || []).map((l) => [corte(l.nome, 50), l.qtd, corte(l.produto, 80)]);
   let m = { ...base, linhas };
-  while (bytes(m) > 1000 && linhas.length) {
+  while (bytes(m) > 1000 && linhas.length > 1) {
     linhas.pop();
     m = { ...base, linhas, mais: (enc.linhas || []).length - linhas.length };
   }
