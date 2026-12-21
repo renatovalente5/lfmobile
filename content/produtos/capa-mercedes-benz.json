@@ -1,0 +1,25 @@
+{
+  "nome": "Capa Mercedes-Benz",
+  "nomeCurto": "Capa Mercedes-Benz",
+  "marca": "Mercedes-Benz",
+  "fotos": [
+    "capa-mercedes-benz-7ac8a294",
+    "capa-mercedes-benz-13afc4c3",
+    "capa-mercedes-benz-d254759d",
+    "capa-mercedes-benz-033cb8ba"
+  ],
+  "resumo": "Capa Mercedes-Benz",
+  "descricao": "Capa Mercedes-Benz compatível com MagSafe.\nApenas para modelo 17/18 Pro",
+  "preco": 29.9,
+  "estado": "novo",
+  "disponibilidade": "disponivel",
+  "caracteristicas": [
+    "Cor: Antracite"
+  ],
+  "pedeModelo": false,
+  "categoria": "capas",
+  "destaque": false,
+  "novidade": true,
+  "publicado": true,
+  "ordem": 500
+}
