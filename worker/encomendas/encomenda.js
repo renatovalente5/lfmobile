@@ -133,7 +133,8 @@ export async function lerEncomenda(env, id) {
 
 /* Os metadados da chave: o que a lista do painel precisa SEM ler cada encomenda (uma leitura por
    encomenda esgotava os subpedidos de um pedido do Worker). Cabe em 1 024 bytes: corta-se o que
-   for preciso e diz-se quantas linhas ficaram de fora. */
+   for preciso e diz-se quantas linhas ficaram de fora. Cada linha leva o artigo (o slug, `produto`): é
+   por ele que a lista do painel mostra a fotografia; um metadado antigo tem só [nome, qtd]. */
 const corte = (s, n) => String(s || '').slice(0, n);
 export function metadadosDe(enc) {
   const c = enc.cliente || {};
@@ -155,7 +156,7 @@ export function metadadosDe(enc) {
   // o limite do KV é em BYTES: um nome com acentos, noutra escrita ou com emojis ocupa mais do que os
   // caracteres que tem (a 1 018 bytes, uma encomenda ficava por gravar)
   const bytes = (x) => new TextEncoder().encode(JSON.stringify(x)).length;
-  const linhas = (enc.linhas || []).map((l) => [corte(l.nome, 50), l.qtd]);
+  const linhas = (enc.linhas || []).map((l) => [corte(l.nome, 50), l.qtd, corte(l.produto, 80)]);
   let m = { ...base, linhas };
   while (bytes(m) > 1000 && linhas.length) {
     linhas.pop();
@@ -242,7 +243,7 @@ export function resumoDeMetadados(nome, m) {
     cliente: { nome: m.nome || '', telefone: m.telefone || '' },
     criada_em: m.criada_em,
     actualizada_em: m.actualizada_em,
-    linhas: (m.linhas || []).map(([nome, qtd]) => ({ nome, qtd })),
+    linhas: (m.linhas || []).map(([nome, qtd, produto]) => ({ nome, qtd, ...(produto ? { produto } : {}) })),
   };
   if (m.mais) r.linhas_a_mais = m.mais;
   return r;

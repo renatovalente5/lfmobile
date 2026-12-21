@@ -49,7 +49,7 @@ test('modo «encomenda»: regista, devolve o número e a chave, grava a encomend
   const m = env.ORDERS.dados.get(`order:${r.json.encomenda}`).metadata;
   assert.equal(m.estado, 'registada');
   assert.equal(m.nome, 'Maria Fernanda Silva');
-  assert.deepEqual(m.linhas, [['Auscultadores P9', 2]]);
+  assert.deepEqual(m.linhas, [['Auscultadores P9', 2, 'fones-p9']]);
   assert.equal(env.ORDERS.escritas, 1, 'uma escrita só');
   assert.equal(rede.resend().length, 0, 'sem RESEND_API_KEY não se manda nada');
 });

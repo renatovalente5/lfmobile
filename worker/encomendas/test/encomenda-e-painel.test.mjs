@@ -3,7 +3,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../index.js';
-import { razaoParaNao, TRANSICOES_PAINEL, ESTADOS, metadadosDe } from '../encomenda.js';
+import { razaoParaNao, TRANSICOES_PAINEL, ESTADOS, metadadosDe, resumoDeMetadados } from '../encomenda.js';
 import { catalogoBase, envFalso, redeFalsa, pedir, pedidoValido, moradaValida, registar, bearer } from './ajuda.mjs';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -82,7 +82,7 @@ test('a lista do painel: as mais recentes primeiro, com o resumo, e os filtros p
   const resumo = lista.json.encomendas[1];
   assert.deepEqual(Object.keys(resumo).sort(), ['actualizada_em', 'cliente', 'criada_em', 'encomenda', 'entrega', 'estado', 'linhas', 'modo', 'total_cents']);
   assert.deepEqual(resumo.cliente, { nome: 'José Antão', telefone: '911111111' });
-  assert.deepEqual(resumo.linhas, [{ nome: 'Auscultadores P9', qtd: 2 }]);
+  assert.deepEqual(resumo.linhas, [{ nome: 'Auscultadores P9', qtd: 2, produto: 'fones-p9' }]);
   assert.equal(resumo.estado, 'registada');
   assert.equal(JSON.stringify(lista.json).includes('jose@exemplo.pt'), false, 'o resumo não leva o email');
   // Os filtros.
@@ -239,4 +239,9 @@ test('as notas do painel acrescentam-se e ficam na ficha', async () => {
   const vazia = await pedir(worker, env, 'POST', `/painel/encomendas/${encomenda}/nota`, { cabecalhos: bearer(), corpo: { texto: '   ' } });
   assert.equal(vazia.status, 400);
   assert.equal(vazia.json.campo, 'texto');
+});
+
+test('o resumo da lista leva o artigo de cada linha; um metadado antigo, sem ele, não', () => {
+  assert.deepEqual(resumoDeMetadados('order:X', { linhas: [['A', 1, 'a']] }).linhas, [{ nome: 'A', qtd: 1, produto: 'a' }]);
+  assert.deepEqual(resumoDeMetadados('order:X', { linhas: [['A', 1]] }).linhas, [{ nome: 'A', qtd: 1 }]);
 });
