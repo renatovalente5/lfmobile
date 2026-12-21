@@ -279,7 +279,7 @@ async function devolver(request, env, id) {
       await reembolsar(env, { requestId: pg0.requestId_pago || ultimoRequestId(pg0, metodo), cents, metodo });
     } catch (e) {
       if (e && e.recusado) {
-        await alterarEncomenda(env, id, (x) => { delete x.pagamento.reembolso; x.historico = [...(x.historico || []), { em: agoraISO(), estado: x.estado, por, nota: `A ifthenpay recusou o reembolso de ${eur(cents)}${e.motivo ? `: ${e.motivo}` : ''}.` }]; return {}; });
+        await alterarEncomenda(env, id, (x) => { delete x.pagamento.reembolso; x.historico = [...(x.historico || []), { em: agoraISO(), estado: x.estado, por, nota: e.semSaldo ? `A ifthenpay recusou o reembolso de ${eur(cents)} por falta de saldo.` : `A ifthenpay recusou o reembolso de ${eur(cents)}${e.motivo ? `: ${e.motivo}` : ''}.` }]; return {}; });
         // sem saldo (a ifthenpay só devolve com o dinheiro das vendas que ainda não transferiu; numa loja com poucas
         // vendas, quase nunca há): diz-se logo como devolver à mão. O «Tente mais tarde» deixava o dono sem saída
         // (21 dez 2026, LF-20261219-2RYKGU: 3 tentativas recusadas).
