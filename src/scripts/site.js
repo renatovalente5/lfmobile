@@ -2,6 +2,9 @@
    O carrinho e a encomenda estão em carrinho.js, os filtros da loja em loja.js, as reparações em
    reparacoes.js e o simulador da retoma em retoma.js; vão todos no mesmo ficheiro, este primeiro.
    (A base é o site.js da Mimices.) */
+/* As visitas do site: a página e de onde se veio, sem cookies nem nada guardado no browser. Recarregar ou voltar atrás não é outra visita. */
+try { if (!navigator.webdriver) navigator.sendBeacon('/visita', JSON.stringify({ c: location.pathname, o: /^(reload|back_forward)$/.test((performance.getEntriesByType('navigation')[0] || {}).type) ? location.hostname : document.referrer ? new URL(document.referrer).hostname : '' })); } catch (e) { /* contar nunca estraga a página */ }
+
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
