@@ -162,7 +162,7 @@ for (const p of produtos) {
 for (const f of fs.readdirSync(path.join(CONTEUDO, 'paginas'))) {
   const t = lerTexto(`content/paginas/${f}`);
   const m = t.match(R.RE_ALEGACOES);
-  if (m) erros.push(`Páginas › ${f}: «${m[0]}» é uma alegação que a lei só deixa fazer com prova (ou uma certificação que não temos). Tire a palavra.`);
+  if (m) erros.push(`Páginas › ${f}: «${m[0]}» é uma alegação que a lei só deixa fazer com prova (ou uma certificação que não tens). Tira a palavra.`);
 }
 if (erros.length) parar(`A publicação parou: ${erros.length} ${erros.length === 1 ? 'problema' : 'problemas'} no conteúdo.`, erros);
 
