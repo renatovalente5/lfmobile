@@ -330,6 +330,8 @@ async function pagar(request, env, cors) {
 export { Encomenda, Contador } from './objecto.js';
 export { Cupoes } from './cupoes.js';
 export { Conta } from './conta.js';
+// O que o painel da R-Digital lê: só totais (resumo.js).
+export { Resumo } from './resumo.js';
 
 export default {
   async fetch(request, env, ctx) {
