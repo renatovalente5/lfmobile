@@ -1,6 +1,6 @@
 titulo: Política de privacidade
 descricao: Que dados pessoais tratamos, para quê e por quanto tempo: as encomendas, os pedidos de orçamento e de retoma, e o que este site guarda no seu browser.
-atualizado: 2026-11-20
+atualizado: 2026-12-22
 ---
 ## Responsável pelo tratamento dos dados
 
@@ -13,6 +13,10 @@ O responsável pelo tratamento dos dados pessoais recolhidos e tratados através
 Se entrar na sua conta, o site guarda também um cookie de sessão, para saber que já entrou, e uma marca no armazenamento local a dizer que entrou (veja a [política de cookies](/politica-de-cookies/)).
 
 Os pedidos de reparação e a simulação da retoma não ficam guardados neste site: o que escolhe e escreve serve apenas para compor a mensagem, no seu próprio aparelho, e passa para o WhatsApp quando carrega no botão. É você que a envia.
+
+## As visitas do site
+
+Para saber quantas visitas o site tem, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (fundamento: interesse legítimo).
 
 ## O que tratamos numa encomenda
 
