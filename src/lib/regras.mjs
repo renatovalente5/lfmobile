@@ -1175,7 +1175,7 @@ export function problemasDaRetoma(valor, { aparelhos = null, producao = false } 
       if (!eObjecto(porCap)) { avisa(`valores.${mid}:forma`, `valores.${mid}`, `Os valores do modelo ${modelo ? modelo.nome : mid} não estão como deviam.`); continue; }
       for (const [cap, x] of Object.entries(porCap)) {
         const nomeM = modelo ? modelo.nome : mid;
-        if (modelo && !modelo.capacidades.includes(Number(cap))) avisa(`valores.${mid}.${cap}:capacidade`, `valores.${mid}.${cap}`, `${nomeM}: não há a capacidade ${cap} GB na lista do modelo, e o valor não aparece.`);
+        if (modelo && !modelo.capacidades.includes(Number(cap))) avisa(`valores.${mid}.${cap}:capacidade`, `valores.${mid}.${cap}`, `${nomeM}: não há a capacidade ${cap} GB na lista do modelo, e o valor não aparece.`, { lembrete: true });
         if (x !== null && x !== '' && (typeof x !== 'number' || !Number.isFinite(x) || x < LIMITES.retoma[0] || x > LIMITES.retoma[1])) avisa(`valores.${mid}.${cap}`, `valores.${mid}.${cap}`, `${nomeM} ${cap} GB: o valor é só o número de euros (ex.: 190).`);
       }
     }
