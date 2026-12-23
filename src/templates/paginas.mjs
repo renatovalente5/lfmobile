@@ -866,7 +866,7 @@ export function conta(ctx) {
     <section class="conta__seccao" data-conta-garantias hidden aria-labelledby="conta-titulo-garantias">
       <h2 class="conta__h2" id="conta-titulo-garantias">Garantias</h2>
       <ul class="conta__garantias" data-conta-garantias-lista></ul>
-      <p class="conta__nota">Contam do dia da entrega: 3 anos nos artigos novos, ${recond} meses nos recondicionados.</p>
+      <p class="conta__nota">Contam do dia da entrega: 3 anos${recond === 36 ? '' : ` nos artigos novos, ${recond} meses nos recondicionados`}.</p>
     </section>
     <section class="conta__seccao" id="dados" aria-labelledby="conta-titulo-dados">
       <div class="conta__seccao-topo"><h2 class="conta__h2" id="conta-titulo-dados">Os meus dados</h2><button class="conta__ligacao" type="button" data-conta-dados-editar>Editar</button></div>
