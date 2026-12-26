@@ -335,16 +335,18 @@ export function destinatariosHtml(config = {}, { formato = 'tabela', classe = 'd
 
 /** Frase opcional para junto de um formulário (boa prática; a ligação à política no rodapé da página já cumpre o RGPD, arts. 12.º e 13.º). */
 export const FRASE_FORMULARIO =
-  'Os dados que enviar servem só para responder ao seu pedido e ficam guardados até 12 meses. Saiba mais na política de privacidade.';
+  'Os dados que enviar servem só para responder ao seu pedido e ficam guardados enquanto fizerem falta para isso. Saiba mais na política de privacidade.';
 
 /**
- * A mesma frase com a ligação à política.
+ * A mesma frase com a ligação à política. `meses` só quando há um sistema que apaga sozinho ao fim desse tempo:
+ * sem ele, a frase diz o critério (RGPD, art. 13.º, n.º 2, al. a)), e ninguém fica com um prazo para se lembrar.
  * @param {{ urlPolitica: string, meses?: number, finalidade?: string }} opcoes
  * @returns {string}
  */
-export function fraseFormularioHtml({ urlPolitica, meses = 12, finalidade = 'responder ao seu pedido' }) {
+export function fraseFormularioHtml({ urlPolitica, meses, finalidade = 'responder ao seu pedido' }) {
   if (!urlPolitica) throw new Error('fraseFormularioHtml precisa de urlPolitica');
-  return `<p class="privacidade-formulario" lang="pt">Os dados que enviar servem só para ${esc(finalidade)} e ficam guardados até ${meses} ${meses === 1 ? 'mês' : 'meses'}. Saiba mais na <a href="${esc(urlPolitica)}">política de privacidade</a>.</p>`;
+  const quanto = meses ? `até ${meses} ${meses === 1 ? 'mês' : 'meses'}` : 'enquanto fizerem falta para isso';
+  return `<p class="privacidade-formulario" lang="pt">Os dados que enviar servem só para ${esc(finalidade)} e ficam guardados ${quanto}. Saiba mais na <a href="${esc(urlPolitica)}">política de privacidade</a>.</p>`;
 }
 
 export const FRASE_FOTOGRAFIAS =
@@ -405,9 +407,12 @@ export function direitosHtml({ email, classe = 'direitos' }) {
   ].join('\n');
 }
 
-/** Prazos sugeridos, com a razão. */
+/**
+ * Quanto tempo se guarda cada coisa, com a razão. As mensagens têm um critério e não um prazo (1.1.9): «12 meses» era uma
+ * promessa que ninguém ia lembrar-se de cumprir. O critério diz para quê: «enquanto for necessário», só, não chega (WP260).
+ */
 export const prazos = Object.freeze({
-  pedidosDeContacto: { meses: 12, texto: 'Pedidos de contacto e orçamentos: 12 meses depois da última troca de mensagens.' },
+  pedidosDeContacto: { texto: 'Pedidos de contacto e orçamentos: enquanto fizerem falta para responder e tratar do pedido.' },
   encomendas: { anos: 10, texto: 'Encomendas e faturas: 10 anos, por obrigação fiscal (CIVA, art. 52.º).' },
   registosTecnicos: { dias: 90, texto: 'Registos técnicos de acesso ao site: 90 dias.' },
 });
