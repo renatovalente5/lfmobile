@@ -1,6 +1,6 @@
 // A ASSINATURA DA R-DIGITAL no fim do rodapé: uma faixa fina, na cor do próprio site, com «Desenvolvido por» e o logótipo.
-// Versão 1.2.0. Vem de ~/Websites/_ferramentas/assinatura-r-digital (o README de lá diz como se usa): numa cópia, não editar.
-export const VERSAO = '1.2.0';
+// Versão 1.3.0. Vem de ~/Websites/_ferramentas/assinatura-r-digital (o README de lá diz como se usa): numa cópia, não editar.
+export const VERSAO = '1.3.0';
 
 const PALAVRAS = { pt: 'Desenvolvido por', en: 'Developed by', es: 'Desarrollado por', fr: 'Développé par' };
 const TONS = { claro: '', escuro: ' assinatura-rd--escuro', preto: ' assinatura-rd--preto' };
