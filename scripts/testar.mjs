@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import * as R from '../src/lib/regras.mjs';
 import { precoDe as precoDoWorker } from '../worker/encomendas/contas.js';
 import { markdown, euros, hojeEmLisboa } from '../src/templates/util.mjs';
+import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let feitos = 0;
@@ -538,6 +539,7 @@ teste('a arrumação: Apple e Samsung juntam os artigos da marca, os serviços j
   // o rodapé alto: a marca e as colunas da Loja e da Ajuda (a das reparações saiu: «está aí a mais»)
   const rodape = inicio.match(/<footer class="rodape">[\s\S]*?<\/footer>/)[0];
   assert.deepEqual([...rodape.matchAll(/<div class="rodape__coluna">\s*<h2>([^<]+)<\/h2>/g)].map((m) => m[1]), ['Loja', 'Ajuda']);
+  assert.deepEqual(conferirAssinatura(inicio), []);
   assert.match(rodape, /<a href="\/loja\/apple\/">Apple<\/a>/);
   assert.doesNotMatch(rodape, /\/reparacoes\//);
   // a loja aberta ou fechada fica junto do horário (na página inicial e nos contactos)

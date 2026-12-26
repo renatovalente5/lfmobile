@@ -1543,7 +1543,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* uma página mais baixa do que o ecrã (a 404) acaba no cinzento do rodapé, não numa faixa branca */
 html:has(.contentor.erro) { background: var(--cinza); }
 html:has(.contentor.erro) body { background: var(--papel); }
-.rodape { margin-top: 64px; background: var(--cinza); padding: 0 0 max(24px, env(safe-area-inset-bottom)); }
+.rodape { margin-top: 64px; background: var(--cinza); }
 .rodape__corpo { max-width: var(--largura); margin: 0 auto; padding: 40px var(--margem) 0; display: grid; gap: 32px; }
 .rodape__nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 @media (min-width: 760px) { .rodape__corpo { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .rodape__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
@@ -1562,6 +1562,7 @@ html:has(.contentor.erro) body { background: var(--papel); }
 @media (hover: hover) { .rodape__legal a:hover { color: var(--tinta); text-decoration: underline; } }
 .rodape__legal .lr-discreto { color: var(--tinta-2); }
 @media (max-width: 559.98px) { .rodape__legal { display: grid; grid-template-columns: 1fr 1fr; } }
+.assinatura-rd { margin-top: 24px; color: var(--tinta-2); font-size: .84rem; }
 
 /* ---------------------------------------------------------------- WhatsApp flutuante */
 /* Um botão redondo no canto de baixo à direita, que aparece quando se desce na página (html[data-whatsapp],
@@ -1574,8 +1575,9 @@ html[data-whatsapp="sim"] .whatsapp-flutuante { opacity: 1; visibility: visible;
 @media (prefers-reduced-motion: reduce) { .whatsapp-flutuante, html[data-whatsapp="sim"] .whatsapp-flutuante { transform: none; } }
 /* no fim da página o botão sai (site.js): tapava a linha legal do rodapé, que já tem o WhatsApp nas redes */
 html[data-whatsapp-fim="sim"] .whatsapp-flutuante { opacity: 0; visibility: hidden; transform: translateY(12px) scale(.96); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
-/* com a barra de baixo (o modelo, a retoma; só abaixo dos 1000 px) o fim do rodapé fica por cima da barra */
-@media (max-width: 999.98px) { body:has(.barra-rep:not([hidden])) .rodape, body:has(.barra-sim:not([hidden])) .rodape { padding-bottom: calc(92px + env(safe-area-inset-bottom)); } }
+/* a barra de baixo (o modelo, a retoma) sai quando chega a faixa da R-Digital: não tapa o fim do rodapé */
+.barra-rep, .barra-sim { transition: translate .25s, visibility 0s; }
+.assinatura-rd-vista :is(.barra-rep, .barra-sim) { visibility: hidden; translate: 0 100%; transition: translate .25s, visibility 0s .25s; }
 
 /* ---------------------------------------------------------------- o movimento ao descer
    Como no site da Apple (o dono pediu-o a 9 nov 2026): os blocos entram quando chegam ao ecrã — sobem
@@ -1614,3 +1616,19 @@ html[data-whatsapp-fim="sim"] .whatsapp-flutuante { opacity: 0; visibility: hidd
   .faixa-topo, .topo, .rodape, .whatsapp-flutuante, .barra-rep, .barra-sim, .fila, .convite { display: none !important; }
   body { font-size: 11pt; }
 }
+
+/* ——— assinatura-r-digital 1.2.0: vem de ~/Websites/_ferramentas/assinatura-r-digital; atualiza-se com o instalar.mjs de lá ——— */
+/* A cor e o tamanho das letras são os do «©» de cada site: dão-se em .assinatura-rd, na folha dele. O fundo é um véu por cima da cor do rodapé. */
+.assinatura-rd { display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); text-transform: none; white-space: nowrap; background: rgb(0 0 0 / .05); background: color-mix(in srgb, currentColor 9%, transparent); }
+.assinatura-rd--escuro { background: rgb(0 0 0 / .22); }
+.assinatura-rd--preto { background: rgb(255 255 255 / .08); }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { display: inline-flex; align-items: baseline; column-gap: .5em; min-height: 48px; margin: 0; padding: 0 16px; color: inherit; font: inherit; line-height: 1.4; letter-spacing: inherit; text-decoration: none; }
+.assinatura-rd.assinatura-rd .assinatura-rd__logotipo { flex: none; width: 76.4px; height: 16px; margin: 15px 0 0; overflow: visible; color: inherit; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao:focus-visible { outline-offset: -6px; }
+/* só no iPhone, posta pelo assinatura.js: a cor da faixa segue por trás da barra do Safari */
+.assinatura-rd { isolation: isolate; }
+.assinatura-rd.assinatura-rd .assinatura-rd__ligacao { position: relative; z-index: 1; } /* as letras ficam por cima da tira */
+.assinatura-rd__tira { position: fixed; right: 0; bottom: 0; left: 0; height: 8px; visibility: hidden; pointer-events: none; }
+@media print { .assinatura-rd__tira { display: none; } }
+@media (hover: hover) { .assinatura-rd .assinatura-rd__ligacao:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+/* ——— fim da assinatura-r-digital ——— */
