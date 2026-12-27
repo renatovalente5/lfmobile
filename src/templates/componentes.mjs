@@ -105,6 +105,30 @@ export function promocaoAte(ctx, p) {
    compra-se lá dentro: o botão do carrinho e o «Escolher» saíram dos cartões a 13 nov 2026 (o Renato:
    «se calhar é melhor só comprar quando se vai ver dentro do produto»). Os data-* servem os filtros e a
    ordem da loja (loja.js). */
+/* A ETIQUETA DE ENERGIA dos telemóveis e tablets novos, ao pé do preço (Regulamento Delegado (UE) 2023/1669, anexo
+   VIII; 27 dez 2026): a seta na cor da classe, com a letra e a escala de A a G, que abre a etiqueta, e a ligação
+   para a ficha de informação do produto. O artigo diz a classe e o número no registo europeu (EPREL), que vêm na
+   etiqueta da caixa: "energia": { "classe": "B", "eprel": "2364744" }. A etiqueta e a ficha abrem-se no próprio
+   registo, que é a fonte. Sem os dois dados certos não se mostra nada. */
+const CORES_ENERGIA = Object.freeze({ A: '#00A651', B: '#50B848', C: '#BFD730', D: '#FFF200', E: '#FDB913', F: '#F37021', G: '#ED1C24' });
+export function energiaDe(p) {
+  const e = p.energia;
+  const eprel = String(e?.eprel ?? '').trim();
+  return CORES_ENERGIA[e?.classe] && /^\d{4,9}$/.test(eprel) ? { classe: e.classe, eprel } : null;
+}
+export function setaEnergia(p) {
+  const e = energiaDe(p);
+  if (!e) return '';
+  return `<svg class="energia__seta" viewBox="0 0 86 40" width="60" height="28" role="img" aria-label="Classe energética ${e.classe}, numa escala de A a G"><path d="M.5.5h20v39H.5z" fill="#fff" stroke="#000"/><path d="M20.5.5h46L85.5 20l-19 19.5h-46z" fill="${CORES_ENERGIA[e.classe]}" stroke="#000"/><path d="M10.5 26.5V14m-3 3.200 3-3.400 3 3.400" fill="none" stroke="#000" stroke-width="1.3"/><g font-family="Calibri, Carlito, Arial, sans-serif" font-weight="700" text-anchor="middle"><text x="10.5" y="11.5" font-size="11">A</text><text x="10.5" y="37" font-size="11">G</text><text x="44" y="30" font-size="29" fill="#fff" stroke="#000" stroke-width="1" paint-order="stroke">${e.classe}</text></g></svg>`;
+}
+export function energiaNaFicha(p) {
+  const e = energiaDe(p);
+  if (!e) return '';
+  const registo = 'https://eprel.ec.europa.eu';
+  const grupo = 'smartphonestablets20231669';
+  return `<p class="energia"><a class="energia__etiqueta" href="${registo}/labels/${grupo}/Label_${e.eprel}.png" target="_blank" rel="noopener" title="Ver a etiqueta de energia">${setaEnergia(p)}</a><a href="${registo}/fiches/${grupo}/Fiche_${e.eprel}_PT.pdf" target="_blank" rel="noopener">Ficha de informação do produto</a></p>`;
+}
+
 export function cartaoProduto(ctx, p, { tamanhos = '(min-width: 1200px) 260px, (min-width: 700px) 30vw, 46vw', titulo = 'h3' } = {}) {
   const pct = desconto(ctx, p);
   const camp = campanhaDe(ctx, p);
@@ -129,7 +153,7 @@ export function cartaoProduto(ctx, p, { tamanhos = '(min-width: 1200px) 260px, (
     <${titulo} class="cartao__nome"><a class="cartao__ligacao" href="${ctx.url(`/produtos/${p.slug}/`)}">${esc(p.nome)}</a></${titulo}>
     ${specs.length ? `<p class="cartao__specs">${specs.map((s) => esc(s).replace(/(\d) (?=[A-Za-z%€])/g, '$1\u00A0')).join('\u00A0· ')}</p>` : ''}
     <div class="cartao__pe">
-      <div class="cartao__precos">${preco(ctx, p)}${dispTexto && disp !== 'esgotado' ? `<span class="cartao__disp">${esc(dispTexto)}</span>` : ''}</div>
+      <div class="cartao__precos">${preco(ctx, p)}${dispTexto && disp !== 'esgotado' ? `<span class="cartao__disp">${esc(dispTexto)}</span>` : ''}${setaEnergia(p)}</div>
       <span class="cartao__seta" aria-hidden="true">${icones.seta}</span>
     </div>
   </div>

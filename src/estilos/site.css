@@ -898,6 +898,12 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .info-legal { margin-top: 18px; font-size: .88rem; color: var(--tinta-2); display: grid; gap: 8px; }
 .info-legal__titulo { font-weight: 700; color: var(--tinta); }
 .info-legal li { list-style: disc; margin-left: 1.2em; }
+/* a etiqueta de energia dos telemóveis novos, ao pé do preço (a letra da seta do tamanho do preço) */
+.energia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; font-size: .88rem; }
+.energia a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.energia__seta { display: block; width: 60px; height: 28px; }
+.energia .energia__seta { width: 95px; height: 44px; }
+.cartao__precos .energia__seta { margin-top: 4px; }
 
 /* ---------------------------------------------------------------- reparações: a capa e a escolha */
 .rep-capa { overflow: clip; background: radial-gradient(70% 90% at 100% 0%, #2B2418 0%, rgba(43, 36, 24, 0) 60%), var(--escuro); color: var(--branco); padding: clamp(28px, 5vw, 56px) 0; }

@@ -160,8 +160,8 @@ export function reparacoes(ctx) {
   <div class="contentor rep-capa__grelha">
     <div class="rep-capa__texto">
       <p class="rotulo rotulo--claro">Reparações</p>
-      <h1 class="rep-capa__titulo">Reparação de telemóveis, com o preço à vista.</h1>
-      <p class="rep-capa__sub">Telemóveis de todas as marcas, tablets, relógios, consolas PlayStation e computadores. Escolha o seu modelo e veja quanto custa.</p>
+      <h1 class="rep-capa__titulo">Reparação de telemóveis, com o preço antes de reparar.</h1>
+      <p class="rep-capa__sub">Telemóveis de todas as marcas, tablets, relógios, consolas PlayStation e computadores. Escolha o seu modelo e veja o preço ou peça o orçamento.</p>
       <ul class="rep-capa__pontos">
         <li>${icones.certo}Orçamento pelo WhatsApp</li>
         <li>${icones.certo}Microsoldadura e reparação da placa</li>

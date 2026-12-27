@@ -5,7 +5,7 @@ import { esc, euros, precoDe, markdown, inline, textoSimples, resumir, numeroWha
 import { icones } from './icones.mjs';
 import { usarAparelho, spriteAparelhos, desenhoCategoria } from './aparelhos.mjs';
 import { numeroPortugues, opcoesDe, temSuplementos, estadoDe, disponibilidadeDe, compravel, enviavel, linhasDe, GARANTIAS_USADOS, ESTADOS, categoriasDoArtigo } from '../lib/regras.mjs';
-import { imagem, temRecorte, preco, cartaoProduto, migalhas, botaoSeta, desconto, promocaoAte, cabecaDePagina, convite, promocaoNota, horarioHtml, moradaHtml, estadoRotulo, especificacoes, categoriasComArtigos, categoriasDeCima, filhasDe, categoriasSemFilhas, campanhaDe, fila } from './componentes.mjs';
+import { imagem, temRecorte, preco, cartaoProduto, migalhas, botaoSeta, desconto, promocaoAte, cabecaDePagina, convite, promocaoNota, horarioHtml, moradaHtml, estadoRotulo, especificacoes, categoriasComArtigos, categoriasDeCima, filhasDe, categoriasSemFilhas, campanhaDe, fila, energiaDe, energiaNaFicha } from './componentes.mjs';
 import { BOTAO_ENCOMENDA } from '../../legal-comum/index.mjs';
 
 /* Os artigos de uma categoria: os dela e, numa categoria de marca (Apple, Samsung), os dessa marca. */
@@ -26,7 +26,7 @@ const entregaNaFicha = (ctx, p) => {
   if (!enviavel(p)) return `Só na loja, em ${ctx.site.local.localidade}: escolha o levantamento.`;
   const g = ctx.site.entrega.portes?.gratisAPartirDe;
   const gratis = Number.isFinite(g) ? `, grátis acima de ${euros(g)}` : '';
-  return `Envio em 24/48 h (${portesCurtos(ctx)}${gratis}) ou levantamento grátis na loja.`;
+  return `Envio em 24 a 48 horas úteis (${portesCurtos(ctx)}${gratis}) ou levantamento grátis na loja.`;
 };
 /* A garantia dos recondicionados e usados, como a loja a escolheu (18 meses por acordo, ou 3 anos). */
 const garantiaUsadosMeses = (ctx) => (GARANTIAS_USADOS.includes(ctx.site.garantias?.recondicionados) ? ctx.site.garantias.recondicionados : null);
@@ -75,8 +75,8 @@ export function inicio(ctx) {
   const transportadora = ctx.site.entrega.transportadora;
   const wa = ctx.site.contactos?.whatsapp;
   const vantagens = [
-    { href: ctx.url('/envios-e-devolucoes/'), icone: icones.camiao, titulo: 'Envio rápido', texto: transportadora ? `${transportadora} em 24/48 h` : 'Em 24/48 h' },
-    { href: ctx.url('/garantia/'), icone: icones.escudo, titulo: 'Garantia', texto: 'Até 3 anos' },
+    { href: ctx.url('/envios-e-devolucoes/'), icone: icones.camiao, titulo: 'Envio rápido', texto: `${transportadora ? `${transportadora}, 24` : '24'} a 48 h úteis` },
+    { href: ctx.url('/garantia/'), icone: icones.escudo, titulo: 'Garantia legal', texto: '3 anos' },
     wa
       ? { href: `https://wa.me/${numeroWhatsApp(wa)}`, icone: icones.whatsapp, titulo: 'Apoio ao cliente', texto: 'Na loja e no WhatsApp', fora: true }
       : { href: ctx.url('/contactos/'), icone: icones.loja, titulo: 'Apoio ao cliente', texto: 'Na loja' },
@@ -552,7 +552,10 @@ export function produto(ctx, p) {
      art. 19.º): os avisos de segurança, a referência e o fabricante (nome, morada e email, quando o
      painel os diz por inteiro). */
   const fab = fabricanteDoArtigo(p);
-  const avisos = linhasDe(String(p.avisos || '').split(/\n+/));
+  /* Um relógio que mede a tensão é um dispositivo médico, e a publicidade dele ao público tem de aconselhar a ler as
+     instruções (DL 29/2024, art. 52.º): a ficha di-lo sozinha. */
+  const medeTensao = /(press[ãa]o|tens[ãa]o) arterial/i.test([p.descricao, ...linhasDe(p.caracteristicas)].join(' '));
+  const avisos = [...linhasDe(String(p.avisos || '').split(/\n+/)), ...(medeTensao ? ['Medição da pressão arterial: ler com atenção as instruções antes de usar. Não substitui o médico.'] : [])];
   const infoLegal = avisos.length || p.referencia || fab ? `<div class="info-legal">
     ${avisos.length ? `<div class="info-legal__bloco"><p class="info-legal__titulo">Avisos de segurança</p><ul>${avisos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${p.referencia ? `<p class="info-legal__linha"><strong>Referência:</strong> ${esc(p.referencia)}</p>` : ''}
@@ -576,7 +579,7 @@ export function produto(ctx, p) {
       <p class="etiqueta">${esc(etiqueta)}</p>
       <h1 class="produto__nome">${esc(p.nome)}</h1>
       ${specs.length ? `<ul class="produto__specs">${specs.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-      <div class="produto__preco">${preco(ctx, p, { grande: true })}${promocaoNota(ctx, p)}</div>
+      <div class="produto__preco">${preco(ctx, p, { grande: true })}${promocaoNota(ctx, p)}${energiaNaFicha(p)}</div>
       <div class="produto__resumo">${markdown(p.descricao, ctx.url, { quebras: true })}</div>
       ${listas}
       ${comprar}
@@ -602,6 +605,8 @@ ${p.pedeModelo === true ? `<script type="application/json" id="dados-modelos">${
     // a marca do artigo; sem ela, nenhuma (a LF Mobile não fabrica os InPods nem as películas)
     ...(p.marca ? { brand: { '@type': 'Brand', name: p.marca } } : {}),
     category: c.titulo,
+    // o registo europeu da etiqueta de energia (o Google lê-o e mostra a classe)
+    ...(energiaDe(p) ? { hasCertification: { '@type': 'Certification', name: 'EPREL', issuedBy: { '@type': 'Organization', name: 'European_Commission' }, certificationIdentification: energiaDe(p).eprel } } : {}),
   };
   if (v.atual !== null) {
     ldProduto.offers = {
@@ -703,6 +708,7 @@ export function checkout(ctx) {
           <p class="formulario__nota">Enviamos só para Portugal Continental${ctx.site.entrega.transportadora ? `, pela ${esc(ctx.site.entrega.transportadora)}` : ''}.</p>
         </div>
         <div class="campo"><label for="c-notas">Observações <span class="campo__opcional">(opcional)</span></label><textarea id="c-notas" name="notas" rows="2" maxlength="500"></textarea></div>
+        <p class="formulario__nota">Tem um aparelho ou uma bateria velhos do mesmo tipo? Recebemo-los sem custos: diga-nos nas observações.</p>
       </fieldset>
       ${online ? metodosDePagamento() : ''}
       <label class="caixa caixa--termos"><input type="checkbox" name="termos" required><span>Li e aceito os <a href="${ctx.url('/termos-e-condicoes/')}" target="_blank" rel="noopener">termos e condições</a>. Posso desistir da compra em 14 dias.</span></label>

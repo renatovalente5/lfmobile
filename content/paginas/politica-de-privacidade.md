@@ -1,6 +1,6 @@
 titulo: Política de privacidade
 descricao: Que dados pessoais tratamos, para quê e por quanto tempo: as encomendas, os pedidos de orçamento e de retoma, e o que este site guarda no seu browser.
-atualizado: 2026-12-26
+atualizado: 2026-12-27
 ---
 ## Responsável pelo tratamento dos dados
 
@@ -39,7 +39,7 @@ Pode **apagar a conta** em «A minha conta»: saem os dados, as sessões e as pe
 
 ## O que tratamos quando nos contacta
 
-Quando nos envia uma mensagem, pelo WhatsApp, por email ou nas redes sociais, tratamos os dados que nos dá (nome, contacto, o equipamento, a avaria e o histórico da conversa) para lhe responder e preparar o orçamento, a reparação ou a retoma (fundamento: diligências pré-contratuais a seu pedido e execução do contrato).
+Quando nos envia uma mensagem, pelo WhatsApp, por email ou nas redes sociais, tratamos os dados que nos dá (nome, contacto, o equipamento, a avaria e o histórico da conversa) para lhe responder e preparar o orçamento, a reparação ou a retoma (fundamento: diligências pré-contratuais a seu pedido e execução do contrato). Numa retoma, pedimos na loja o documento de identificação de quem vende e, se a tiver, a fatura da compra, para saber que o equipamento é de quem o vende (fundamento: execução do contrato e interesse legítimo).
 
 Não usamos os seus dados para publicidade nem os vendemos a ninguém.
 

@@ -28,7 +28,7 @@ import * as reparacoes from '../src/templates/reparacoes.mjs';
 import { retoma as paginaRetoma } from '../src/templates/retoma.mjs';
 /* As peças legais comuns aos sites do Renato (a cópia em legal-comum/, instalada por
    _ferramentas/legal-comum/instalar.mjs; não se edita aqui). */
-import { livroCss, destinatariosHtml, CATALOGO_DESTINATARIOS, frasesPrivacidade, prazos as PRAZOS_LEGAIS, verificarIdentificacao, verificarPromocao, verificarProduto, AVISO_RETOMA, COMO_SE_FAZ_A_ENCOMENDA, BOTAO_ENCOMENDA, formularioLivreResolucao, ralHtml, textoGarantia, VERSAO as LEGAL_COMUM_VERSAO } from '../legal-comum/index.mjs';
+import { livroCss, correioDe, destinatariosHtml, CATALOGO_DESTINATARIOS, frasesPrivacidade, prazos as PRAZOS_LEGAIS, verificarIdentificacao, verificarPromocao, verificarProduto, AVISO_RETOMA, COMO_SE_FAZ_A_ENCOMENDA, BOTAO_ENCOMENDA, formularioLivreResolucao, ralHtml, textoGarantia, VERSAO as LEGAL_COMUM_VERSAO } from '../legal-comum/index.mjs';
 import { pecaLegal, categoriasComArtigos } from '../src/templates/componentes.mjs';
 import { CHAVE_INDEXNOW } from './indexnow.mjs';
 // os prazos do pagamento no site: os mesmos números no Worker e nos termos
@@ -389,15 +389,18 @@ function botoesDesistencia() {
 }
 
 /* Quem recebe dados (destinatariosHtml, da legal-comum): a Cloudflare (o alojamento e o Worker das
-   encomendas; na pré-visualização, o GitHub Pages), o GitHub (o código e a publicação), a ifthenpay (os
-   pagamentos no site, desde 11 nov 2026; antes, a Stripe), o Resend (os emails das encomendas), a Meta
-   (WhatsApp, Instagram, Facebook) e o Renato, que mantém o site e o painel (RGPD, art. 28.º). O mapa dos
+   encomendas, que as guarda e manda os emails delas), o GitHub (o código e a publicação), a ifthenpay (os
+   pagamentos no site, desde 11 nov 2026; antes, a Stripe), a caixa de correio da loja (recebe cada encomenda),
+   a transportadora, as Finanças (as faturas), a Meta (WhatsApp, Instagram, Facebook) e o Renato, que mantém
+   o site e o painel (RGPD, art. 28.º). O mapa dos
    contactos é desenhado pelo próprio site (scripts/mapa.mjs) e não manda nada a ninguém. */
 const CONFIG_PRIVACIDADE = {
   alojamento: 'cloudflare', dns: dominio ? 'cloudflare' : undefined,
   whatsapp: true, instagram: true, facebookPage: true,
   // a ifthenpay só recebe dados com o pagamento no site ligado (modo «online»)
-  pagamentos: site.pagamentos?.modo === 'online' ? 'ifthenpay' : undefined, envioEmails: 'resend',
+  pagamentos: site.pagamentos?.modo === 'online' ? 'ifthenpay' : undefined, encomendas: 'cloudflare',
+  email: correioDe(site.contactos.email) || undefined,
+  entregas: 'transportadora', transportadoraNome: site.entrega.transportadora || undefined, faturas: true,
   manutencao: { nome: 'Renato Valente', papel: 'subcontratante' },
   repositorioPublico: true,
 };
@@ -436,8 +439,8 @@ function comoEncomendarSemPagamentoNoSite() {
     'Escolhe os artigos e junta-os ao carrinho.',
     'Antes de enviar, vê o resumo com os artigos, as quantidades, o preço total com IVA e os portes, e pode corrigir qualquer erro.',
     'Envia a encomenda no botão «Enviar encomenda» e recebe por email o resumo do que encomendou.',
-    'Confirmamos consigo, por email ou WhatsApp, a disponibilidade, a entrega e a forma de pagamento. A encomenda fica feita com essa confirmação, que lhe enviamos por email com as condições inteiras.',
-    'O contrato é feito em português. Guardamos a encomenda e a confirmação durante 10 anos e pode pedir-nos uma cópia a qualquer momento.',
+    'Confirmamos consigo, por email ou WhatsApp, a disponibilidade, a entrega e a forma de pagamento. A encomenda fica feita com essa confirmação, que lhe enviamos por email com a ligação para estas condições.',
+    'O contrato é feito em português. Guardamos a encomenda e a confirmação durante o tempo que a lei obriga e pode pedir-nos uma cópia a qualquer momento.',
     `As condições gerais podem ser guardadas e impressas: <a href="${esc(ctx.url('/termos-e-condicoes/'))}">condições gerais</a>.`,
   ];
   return `<ol class="como-encomendar" lang="pt">\n${passos.map((p) => `<li>${p}</li>`).join('\n')}\n</ol>`;
@@ -482,7 +485,7 @@ function resolverMarcadores(fonte, onde) {
     mapa: () => site.local?.mapa || ctx.url('/contactos/'),
     botoesDesistencia: () => guardar(botoesDesistencia(), true),
     comoSeFazAEncomenda: () => guardar(pagamentoOnline
-      ? pecaLegal('como-encomendar', COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos: [METODOS_NOS_TERMOS], urlTermos: ctx.url('/termos-e-condicoes/') }))
+      ? pecaLegal('como-encomendar', COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos: [METODOS_NOS_TERMOS], urlTermos: ctx.url('/termos-e-condicoes/'), arquivo: 'o tempo que a lei obriga' }))
       : comoEncomendarSemPagamentoNoSite(), true),
     formularioLivreResolucao: () => guardar(pecaLegal('formulario-livre-resolucao', `<pre class="formulario-legal">${esc(formularioLivreResolucao({ nome: site.empresa.nome || `[${site.marca}]`, morada: site.empresa.morada ? moradaCompleta(site.empresa) : '[morada]', email: c.email || '[email]' }))}</pre>`), true),
     avisoRetoma: () => guardar(pecaLegal('retoma', `<p>${esc(AVISO_RETOMA({ tipos: ['eee', 'pilhas', 'baterias'], como: { eee: 'diga-nos nas observações da encomenda ou pelo WhatsApp, e entregue-o na loja ou junte-o à devolução', pilhas: 'basta trazê-las à loja', baterias: 'diga-nos ao comprar e entregue-a na loja' } }))}</p>`), true),
@@ -497,7 +500,7 @@ function resolverMarcadores(fonte, onde) {
     'privacidade.prazos': () => guardar(pecaLegal('privacidade-prazos', `<ul>${[
       PRAZOS_LEGAIS.pedidosDeContacto.texto,
       PRAZOS_LEGAIS.encomendas.texto,
-      'Dados de uma encomenda guardados no servidor das encomendas (Cloudflare): 400 dias depois da encomenda.',
+      'No servidor das encomendas (Cloudflare), os dados apagam-se 400 dias depois da encomenda; ficam a fatura e os emails da encomenda, pelo prazo de cima.',
       PRAZOS_LEGAIS.registosTecnicos.texto,
     ].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`), true),
     'privacidade.frases': () => guardar(pecaLegal('privacidade-frases', frasesPrivacidade(CONFIG_PRIVACIDADE).map((t) => `<p>${esc(t)}</p>`).join('')), true),

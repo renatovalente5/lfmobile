@@ -1,6 +1,6 @@
 titulo: Termos e condições
 descricao: As condições das compras feitas no site da LF Mobile: quem vende, preços, portes, como se faz a encomenda, pagamento, prazos, desistência e garantia.
-atualizado: 2026-11-22
+atualizado: 2026-12-27
 ---
 ## Quem vende
 
@@ -12,7 +12,7 @@ Estas condições aplicam-se às compras feitas a partir deste site. Nada nelas 
 
 ## Os artigos
 
-Vendemos equipamentos novos e equipamentos recondicionados ou usados. Cada ficha diz o estado do artigo: os novos vêm selados, com a garantia do fabricante; nos recondicionados e usados indicamos a capacidade, o estado da bateria e a classificação do estado exterior (a «grade»), com fotografias do próprio equipamento. Os recondicionados são peças únicas: antes de os comprar, confirme connosco a disponibilidade.
+Vendemos equipamentos novos e equipamentos recondicionados ou usados. Cada ficha diz o estado do artigo: os novos vêm selados; nos recondicionados e usados indicamos a capacidade, o estado da bateria e a classificação do estado exterior (a «grade»), com fotografias do próprio equipamento. Os recondicionados são peças únicas: antes de os comprar, confirme connosco a disponibilidade.
 
 As cores no seu ecrã podem não ser exatamente as do equipamento.
 
@@ -30,13 +30,13 @@ Um cupão dá o desconto que diz (uma percentagem, um valor ou os portes grátis
 
 {{comoSeFazAEncomenda}}
 
-Reservamo-nos o direito de corrigir erros manifestos de preço. Se isso acontecer, avisamos antes de confirmar a encomenda e pode desistir sem qualquer custo.
+Se um preço tiver um erro evidente, contactamo-lo antes de preparar a encomenda: pode ficar com o artigo ao preço certo ou receber de volta tudo o que pagou (Código Civil, artigo 249.º).
 
 ## Pagamento
 
 {{pagamento}}{{pagamentoNoSite}}
 
-O NIF e as observações que escreve ficam só connosco.
+O NIF e as observações que escreve não são enviados a quem trata do pagamento.
 
 ## Prazos e entrega
 

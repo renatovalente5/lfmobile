@@ -31,6 +31,10 @@
     "email": ""
   },
   "avisos": "",
+  "energia": {
+    "classe": "B",
+    "eprel": "2364744"
+  },
   "peso": 0.192,
   "categoria": "samsung",
   "destaque": true,

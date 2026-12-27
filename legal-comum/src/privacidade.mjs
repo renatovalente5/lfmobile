@@ -132,6 +132,29 @@ export const CATALOGO_DESTINATARIOS = Object.freeze({
     fonte: 'Entidade portuguesa, sem transferência para fora da UE',
     verificado: DATA_VERIFICACAO,
   },
+  ctt: {
+    nome: 'CTT – Correios de Portugal, S.A.',
+    pais: 'Portugal',
+    transferencia: 'UE',
+    fonte: 'Empresa portuguesa, sem transferência para fora da UE',
+    verificado: '2026-12-27',
+  },
+  transportadora: {
+    nome: 'A transportadora que faz a entrega',
+    nomes: { en: 'The carrier that delivers the order', fr: 'Le transporteur qui effectue la livraison' },
+    pais: 'Portugal',
+    transferencia: 'UE',
+    fonte: 'A empresa que entrega cada encomenda (RGPD, art. 13.º, n.º 1, al. e): bastam as categorias de destinatários)',
+    verificado: '2026-12-27',
+  },
+  at: {
+    nome: 'Autoridade Tributária e Aduaneira',
+    nomes: { en: 'Autoridade Tributária e Aduaneira (the Portuguese tax authority)', fr: 'Autoridade Tributária e Aduaneira (l’administration fiscale portugaise)' },
+    pais: 'Portugal',
+    transferencia: 'UE',
+    fonte: 'Comunicação das faturas (Decreto-Lei n.º 198/2012, art. 3.º)',
+    verificado: '2026-12-27',
+  },
   plausible: {
     nome: 'Plausible Insights OÜ',
     pais: 'Estónia',
@@ -181,10 +204,17 @@ const FINALIDADES = {
   envioEmails: {
     resend: ['resend', 'envio dos emails automáticos (confirmações e avisos)'],
   },
+  encomendas: {
+    cloudflare: ['cloudflare', 'guardar as encomendas feitas no site e enviar os emails delas'],
+  },
   pagamentos: {
     stripe: ['stripe', 'pagamentos online (os dados de pagamento vão diretamente para a Stripe)'],
     ifthenpay: ['ifthenpay', 'referências Multibanco e pedidos MB WAY'],
     'mbway-manual': ['sibs', 'pagamento por MB WAY feito por si na sua app; recebemos só a confirmação'],
+  },
+  entregas: {
+    ctt: ['ctt', 'entrega das encomendas (nome, morada e contacto)'],
+    transportadora: ['transportadora', 'entrega das encomendas (nome, morada e contacto)'],
   },
   analytics: {
     ga4: ['google', 'estatísticas de utilização (Google Analytics), só com o seu consentimento'],
@@ -192,6 +222,20 @@ const FINALIDADES = {
     cloudflare: ['cloudflare', 'estatísticas agregadas de utilização (Web Analytics), sem cookies'],
   },
 };
+
+/**
+ * De quem é a caixa de correio, pelo endereço: para as lojas em que o email se muda no painel. Num domínio próprio não se
+ * adivinha (null): diz-se à mão.
+ * @param {string} email
+ * @returns {'google'|'microsoft'|'sapo'|null}
+ */
+export function correioDe(email) {
+  const dominio = String(email ?? '').trim().toLowerCase().split('@')[1] || '';
+  if (/^(gmail|googlemail)\.com$/.test(dominio)) return 'google';
+  if (/^(hotmail|outlook|live|msn)\.(com|pt|com\.pt)$/.test(dominio)) return 'microsoft';
+  if (dominio === 'sapo.pt') return 'sapo';
+  return null;
+}
 
 const META = {
   whatsapp: 'conversas pelo WhatsApp (o seu número e as mensagens)',
@@ -225,7 +269,11 @@ function entradaDesconhecida(chave, valor, finalidade) {
  * @param {boolean} [config.instagram]
  * @param {boolean} [config.facebookPage]
  * @param {'resend'|null} [config.envioEmails]
+ * @param {'cloudflare'|null} [config.encomendas] a loja guarda as encomendas e envia os emails delas num Worker da Cloudflare
  * @param {('stripe'|'ifthenpay'|'mbway-manual')[]|string|null} [config.pagamentos]
+ * @param {'ctt'|'transportadora'|null} [config.entregas] quem leva as encomendas a casa: os CTT, ou outra transportadora
+ * @param {string} [config.transportadoraNome] o nome dela, com entregas = 'transportadora'
+ * @param {boolean} [config.faturas] a loja passa faturas (a Autoridade Tributária recebe os dados delas)
  * @param {'ga4'|'plausible'|'cloudflare'|null} [config.analytics]
  * @param {{ nome: string, papel?: string }} [config.manutencao] quem mantém o site (subcontratante)
  * @param {boolean} [config.videovigilancia] não é destinatário; serve a frasesPrivacidade()
@@ -269,8 +317,14 @@ export function destinatarios(config = {}) {
   porTabela('email', config.email);
   porTabela('mapas', config.mapas);
   porTabela('envioEmails', config.envioEmails);
+  porTabela('encomendas', config.encomendas);
   const pagamentos = Array.isArray(config.pagamentos) ? config.pagamentos : config.pagamentos ? [config.pagamentos] : [];
   for (const p of pagamentos) porTabela('pagamentos', p);
+  porTabela('entregas', config.entregas);
+  if (config.entregas === 'transportadora' && config.transportadoraNome) {
+    Object.assign(lista.find((d) => d.chave === 'transportadora'), { nome: config.transportadoraNome, nomes: undefined });
+  }
+  if (config.faturas) juntar('at', 'dados das faturas, como a lei obriga');
   porTabela('analytics', config.analytics);
   for (const [campo, finalidade] of Object.entries(META)) {
     if (config[campo]) juntar('meta', finalidade);
@@ -352,9 +406,22 @@ export function fraseFormularioHtml({ urlPolitica, meses, finalidade = 'responde
 export const FRASE_FOTOGRAFIAS =
   'Publicamos fotografias de clientes e dos seus pedidos só com autorização escrita, dada para este fim; pode retirá-la a qualquer momento por email.';
 
-/** Página de Facebook ou perfil de Instagram: corresponsabilidade pelas estatísticas («Page Insights»). */
-export const FRASE_PAGINA_META =
-  'Temos página no Facebook e/ou perfil no Instagram. As estatísticas dessas páginas («Page Insights») são tratadas em corresponsabilidade com a Meta Platforms Ireland Ltd., nos termos da adenda de corresponsabilidade da Meta: a Meta é a principal responsável e é a ela que pode dirigir os pedidos sobre esses dados. O que publica ou nos envia nessas plataformas segue também a política de privacidade da Meta.';
+/**
+ * Página de Facebook ou perfil de Instagram: corresponsabilidade pelas estatísticas («Page Insights»). Diz só o que o
+ * cliente tem (1.3.0, 27 dez 2026: «e/ou» era a frase de quem não foi ver).
+ * @param {{ facebook?: boolean, instagram?: boolean }} opcoes
+ * @returns {string}
+ */
+export function frasePaginaMeta({ facebook = false, instagram = false } = {}) {
+  if (!facebook && !instagram) throw new Error('frasePaginaMeta precisa de facebook ou de instagram');
+  const temos = [facebook && 'página no Facebook', instagram && 'perfil no Instagram'].filter(Boolean).join(' e ');
+  const quais = facebook && instagram ? 'dessas páginas' : facebook ? 'dessa página' : 'desse perfil';
+  const onde = facebook && instagram ? 'nessas plataformas' : 'nessa plataforma';
+  return `Temos ${temos}. As estatísticas ${quais} («Page Insights») são tratadas em corresponsabilidade com a Meta Platforms Ireland Ltd., nos termos da adenda de corresponsabilidade da Meta: a Meta é a principal responsável e é a ela que pode dirigir os pedidos sobre esses dados. O que publica ou nos envia ${onde} segue também a política de privacidade da Meta.`;
+}
+
+/** A forma antiga, para os sites que ainda a usam sem dizer o que têm: preferir frasePaginaMeta(). */
+export const FRASE_PAGINA_META = frasePaginaMeta({ facebook: true, instagram: true }).replace(' e perfil', ' e/ou perfil');
 
 /**
  * Quando o cliente tem câmaras (Lei n.º 34/2013, art. 31.º: gravações guardadas 30 dias; Lei n.º 58/2019,
@@ -373,7 +440,7 @@ export function fraseVideovigilancia({ responsavel, dias = 30 } = {}) {
 export const FRASE_VIDEOVIGILANCIA = fraseVideovigilancia();
 
 export const FRASE_REPOSITORIO_PUBLICO =
-  'Os ficheiros deste site estão num repositório público (GitHub), e o histórico desse repositório guarda as versões anteriores das páginas. Por isso não publicamos dados pessoais de clientes nas páginas do site, e o que nos envia por formulário ou email nunca entra no repositório.';
+  'Os ficheiros deste site estão num repositório público (GitHub), e o histórico desse repositório guarda as versões anteriores das páginas. Por isso só publicamos nomes ou fotografias de clientes com autorização, e o que nos envia por formulário ou email nunca entra no repositório.';
 
 /** Os direitos (RGPD, arts. 15.º a 22.º), o prazo de um mês (art. 12.º, n.º 3) e a reclamação à CNPD (art. 77.º). */
 export const DIREITOS = Object.freeze([
@@ -424,7 +491,7 @@ export const prazos = Object.freeze({
  */
 export function frasesPrivacidade(config = {}) {
   const frases = [];
-  if (config.facebookPage || config.instagram) frases.push(FRASE_PAGINA_META);
+  if (config.facebookPage || config.instagram) frases.push(frasePaginaMeta({ facebook: Boolean(config.facebookPage), instagram: Boolean(config.instagram) }));
   if (config.videovigilancia) frases.push(fraseVideovigilancia({ responsavel: config.responsavel }));
   if (config.repositorioPublico) frases.push(FRASE_REPOSITORIO_PUBLICO);
   if (config.fotografiasDeClientes) frases.push(FRASE_FOTOGRAFIAS);

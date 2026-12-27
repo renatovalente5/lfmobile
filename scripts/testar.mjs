@@ -558,7 +558,8 @@ teste('a arrumação: Apple e Samsung juntam os artigos da marca, os serviços j
   assert.equal((inicio.match(/<h1[\s>]/g) || []).length, 1, 'um só h1');
   assert.match(inicio, /<a class="botao botao--ouro" href="\/loja\/">Ver a loja<svg/);
   assert.match(inicio, /<figure class="capa__foto"><picture[^>]*>[^]*?fetchpriority="high"[^]*?<\/figure>/);
-  assert.deepEqual([...inicio.match(/<ul class="capa__vantagens">[\s\S]*?<\/ul>/)[0].matchAll(/<strong>([^<]+)<\/strong>/g)].map((m) => m[1]), ['Envio rápido', 'Garantia', 'Apoio ao cliente']);
+  assert.deepEqual([...inicio.match(/<ul class="capa__vantagens">[\s\S]*?<\/ul>/)[0].matchAll(/<strong>([^<]+)<\/strong>/g)].map((m) => m[1]), ['Envio rápido', 'Garantia legal', 'Apoio ao cliente']);
+  assert.match(inicio, /<strong>Garantia legal<\/strong><span>3 anos<\/span>/); // é a da lei, e é igual em todos: nem «Até» nem trunfo da loja
   assert.match(inicio, /<\/section>\s*<div class="contentor inicio">\s*<nav class="cat-fila"/);
   assert.match(ler2('reparacoes/index.html'), /data-problemas/);
   // a retoma: vender (em dinheiro ou por transferência) e retoma (desconto numa compra)
@@ -578,7 +579,8 @@ teste('a arrumação: Apple e Samsung juntam os artigos da marca, os serviços j
   const lis = inicio.match(/<section class="garantias"[\s\S]*?<\/section>/)[0].match(/<li>[\s\S]*?<\/li>/g);
   // os envios só na capa (nas três vantagens), não outra vez aqui (13 nov 2026, sem informação repetida)
   assert.deepEqual(lis.map((li) => li.match(/<strong class="garantia__titulo">(.*?)<\/strong>/)[1]), ['5,0 no Google', 'Preço antes de reparar', 'Levantamento grátis']);
-  assert.equal((inicio.match(/24\/48 h/g) || []).length, 1);
+  assert.equal((inicio.match(/24 a 48 h úteis/g) || []).length, 1);
+  assert.doesNotMatch(inicio, /24\/48 h/);
   assert.match(lis[0], /<a class="garantia" href="https:\/\/www\.google\.com\/maps\/place\/LF\+Mobile\/[^"]*!9m1!1b1[^"]*" target="_blank" rel="noopener">/);
   assert.match(lis[0], /<span class="estrelas" style="--nota: 5" aria-hidden="true">/);
   assert.match(lis[0], /<\/span><\/span>20 opiniões\.<\/span>/);
@@ -586,6 +588,47 @@ teste('a arrumação: Apple e Samsung juntam os artigos da marca, os serviços j
   for (const c of ['reparacoes/index.html', 'contactos/index.html', 'loja/index.html', 'envios-e-devolucoes/index.html']) {
     assert.doesNotMatch(ler2(c), /class="garantias|rodape__garantias|no Google<\/strong>/, c);
   }
+});
+/* 27 dez 2026: o que os textos dizem tem de ser o que a loja faz. */
+teste('os Termos e a privacidade dizem o que acontece: a confirmação leva ligações, quem guarda as encomendas e quem recebe os dados', () => {
+  const pasta = copia('textos-legais', (p) => json(p, 'content/site.json', (x) => { preencherDadosLegais(x); x.contactos.email = 'loja@gmail.com'; x.entrega.transportadora = 'Nacex'; x.pagamentos = { modo: 'online' }; }));
+  assert.equal(construir(pasta).codigo, 0);
+  const ler2 = (rel) => fs.readFileSync(path.join(pasta, '_site', rel), 'utf8');
+  const termos = ler2('termos-e-condicoes/index.html');
+  assert.doesNotMatch(termos, /em anexo|durante 10 anos|ficam só connosco|garantia do fabricante|Reservamo-nos/);
+  assert.match(termos, /ligação para (estas|as) condições/i);
+  assert.match(termos, /artigo ao preço certo ou receber de volta tudo o que pagou/);
+  const priv = ler2('politica-de-privacidade/index.html');
+  assert.doesNotMatch(priv, /Resend/, 'os emails saem pela Cloudflare');
+  for (const quem of ['guardar as encomendas feitas no site e enviar os emails delas', 'caixa de correio (Gmail/Google Workspace)', '<td>Nacex</td>', 'Autoridade Tributária', 'apagam-se 400 dias depois da encomenda']) assert.ok(priv.includes(quem), quem);
+  const rep = ler2('reparacoes/index.html');
+  assert.doesNotMatch(rep, /preço à vista|veja quanto custa/, 'a maior parte dos modelos não tem preço no site');
+  assert.match(ler2('checkout/index.html'), /Tem um aparelho ou uma bateria velhos do mesmo tipo\? Recebemo-los sem custos/);
+});
+teste('a etiqueta de energia: ao pé do preço, na ficha e no cartão, só com a classe e o número do registo europeu', () => {
+  const pasta = copia('energia', (p) => {
+    json(p, 'content/produtos/samsung-galaxy-s25-128gb.json', (a) => { a.energia = { classe: 'B', eprel: '2364744' }; });
+    json(p, 'content/produtos/fones-p9.json', (a) => { a.energia = { classe: 'Z', eprel: '2364744' }; });
+    json(p, 'content/produtos/iphone-13-128gb-recondicionado.json', (a) => { a.energia = { classe: 'A', eprel: '' }; });
+  });
+  assert.equal(construir(pasta).codigo, 0);
+  const ler3 = (rel) => fs.readFileSync(path.join(pasta, '_site', rel), 'utf8');
+  const ficha = ler3('produtos/samsung-galaxy-s25-128gb/index.html');
+  const preco = ficha.match(/<div class="produto__preco">[\s\S]*?<\/div>/)[0];
+  assert.match(preco, /aria-label="Classe energética B, numa escala de A a G"/);
+  assert.match(preco, /fill="#50B848"/, 'a seta na cor da classe');
+  assert.ok(preco.includes('https://eprel.ec.europa.eu/labels/smartphonestablets20231669/Label_2364744.png'));
+  assert.match(preco, /Fiche_2364744_PT\.pdf" target="_blank" rel="noopener">Ficha de informação do produto<\/a>/);
+  assert.match(ficha, /"certificationIdentification":"2364744"/);
+  assert.match(ler3('loja/samsung/index.html'), /class="energia__seta"/);
+  for (const f of ['fones-p9', 'iphone-13-128gb-recondicionado', 'huawei-watch-d2']) assert.doesNotMatch(ler3(`produtos/${f}/index.html`).match(/<div class="produto__preco">[\s\S]*?<\/div>/)[0], /energia|EPREL/i, f);
+});
+teste('um relógio que mede a tensão manda ler as instruções; os outros artigos não', () => {
+  const pasta = copia('tensao', (p) => json(p, 'content/produtos/huawei-watch-d2.json', (a) => { a.caracteristicas = ['Medição da pressão arterial']; }));
+  assert.equal(construir(pasta).codigo, 0);
+  const ler3 = (f) => fs.readFileSync(path.join(pasta, `_site/produtos/${f}/index.html`), 'utf8');
+  assert.match(ler3('huawei-watch-d2'), /Avisos de segurança<\/p><ul>[\s\S]*?ler com atenção as instruções antes de usar\. Não substitui o médico\./);
+  assert.doesNotMatch(ler3('fones-p9'), /Não substitui o médico/);
 });
 teste('as estrelas seguem a nota do Google (4,6 → 4,6 estrelas), e sem a ligação das opiniões a nota não aparece', () => {
   const pasta = copia('nota-google', (p) => json(p, 'content/site.json', (s) => { s.google.nota = '4,6'; }));
