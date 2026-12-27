@@ -5,7 +5,7 @@ import { esc, euros, precoDe, markdown, inline, textoSimples, resumir, numeroWha
 import { icones } from './icones.mjs';
 import { usarAparelho, spriteAparelhos, desenhoCategoria } from './aparelhos.mjs';
 import { numeroPortugues, opcoesDe, temSuplementos, estadoDe, disponibilidadeDe, compravel, enviavel, linhasDe, GARANTIAS_USADOS, ESTADOS, categoriasDoArtigo } from '../lib/regras.mjs';
-import { imagem, temRecorte, preco, cartaoProduto, migalhas, botaoSeta, desconto, promocaoAte, cabecaDePagina, convite, promocaoNota, horarioHtml, moradaHtml, estadoRotulo, especificacoes, categoriasComArtigos, categoriasDeCima, filhasDe, categoriasSemFilhas, campanhaDe, fila, energiaDe, energiaNaFicha } from './componentes.mjs';
+import { imagem, temRecorte, preco, cartaoProduto, migalhas, botaoSeta, desconto, promocaoAte, cabecaDePagina, convite, promocaoNota, horarioHtml, moradaHtml, estadoRotulo, especificacoes, categoriasComArtigos, categoriasDeCima, filhasDe, categoriasSemFilhas, campanhaDe, fila, energiaDe, energiaNaFicha, carregadorNaFicha } from './componentes.mjs';
 import { BOTAO_ENCOMENDA } from '../../legal-comum/index.mjs';
 
 /* Os artigos de uma categoria: os dela e, numa categoria de marca (Apple, Samsung), os dessa marca. */
@@ -579,7 +579,7 @@ export function produto(ctx, p) {
       <p class="etiqueta">${esc(etiqueta)}</p>
       <h1 class="produto__nome">${esc(p.nome)}</h1>
       ${specs.length ? `<ul class="produto__specs">${specs.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-      <div class="produto__preco">${preco(ctx, p, { grande: true })}${promocaoNota(ctx, p)}${energiaNaFicha(p)}</div>
+      <div class="produto__preco">${preco(ctx, p, { grande: true })}${promocaoNota(ctx, p)}${energiaNaFicha(p)}${carregadorNaFicha(p)}</div>
       <div class="produto__resumo">${markdown(p.descricao, ctx.url, { quebras: true })}</div>
       ${listas}
       ${comprar}

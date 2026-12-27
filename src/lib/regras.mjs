@@ -98,7 +98,7 @@ export const CAMPOS_ARTIGO = Object.freeze([
   'nome', 'nomeCurto', 'marca', 'fotos', 'resumo', 'descricao',
   'preco', 'precoAnterior', 'promocaoDesde', 'promocaoAte',
   'estado', 'disponibilidade', 'caracteristicas', 'inclui', 'opcoes', 'pedeModelo', 'video',
-  'referencia', 'fabricante', 'avisos', 'energia', 'peso',
+  'referencia', 'fabricante', 'avisos', 'energia', 'carregador', 'peso',
   'categoria', 'destaque', 'novidade', 'publicado', 'ordem',
 ]);
 /* A informação legal de cada artigo, toda opcional e só mostrada na ficha quando está
@@ -112,6 +112,19 @@ export const CAMPOS_FABRICANTE = Object.freeze(['nome', 'morada', 'email']);
    com os dois. */
 export const CAMPOS_ENERGIA = Object.freeze(['classe', 'eprel']);
 export const CLASSES_ENERGIA = Object.freeze(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
+/* O carregador dos aparelhos novos que se carregam por cabo (telemóveis, tablets, auscultadores, colunas e portáteis:
+   Decreto-Lei 57/2017, arts. 11.º e 14.º e anexo I-A, desde 28 dez 2024): se vem na caixa («sim» ou «nao») e a
+   potência que está no desenho da caixa («5 – 25 W USB PD»). A ficha mostra cada um ao pé do preço. */
+export const CAMPOS_CARREGADOR = Object.freeze(['incluido', 'potencia']);
+export const CARREGADOR_NA_CAIXA = Object.freeze({ nao: 'Não traz', sim: 'Traz' });
+/** «5-25w usb pd» → { min: '5', max: '25', usbpd: true, texto: '5 – 25 W USB PD' }. Se não for uma potência destas, null. */
+export function potenciaDoCarregador(t) {
+  const m = /^(\d{1,3}(?:[.,]\d{1,2})?)\s*W?\s*(?:[-–—]|a)\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*W?(?:\s*[,·]?\s*(USB[\s-]*PD))?$/i.exec(String(t ?? '').trim());
+  if (!m) return null;
+  const [min, max] = [m[1], m[2]].map((x) => x.replace('.', ','));
+  const n = (x) => Number(x.replace(',', '.'));
+  return n(min) > 0 && n(min) <= n(max) ? { min, max, usbpd: Boolean(m[3]), texto: `${min} – ${max} W${m[3] ? ' USB PD' : ''}` } : null;
+}
 /* Sempre escritos pelo painel, com o valor explícito. Ausentes valem o valor por
    omissão (é o que o gerador faz). */
 export const BOOLEANOS_ARTIGO = Object.freeze(['destaque', 'novidade', 'publicado', 'pedeModelo']);
@@ -141,7 +154,7 @@ export const NOMES_CAMPOS = Object.freeze({
   nome: 'Nome do artigo', nomeCurto: 'Nome curto', marca: 'Marca', fotos: 'Fotografias', resumo: 'Frase curta', descricao: 'Descrição',
   preco: 'Preço', precoAnterior: 'Preço anterior', promocaoAte: 'Fim da promoção', promocaoDesde: 'Início da promoção',
   estado: 'Estado', disponibilidade: 'Disponibilidade', caracteristicas: 'Características', inclui: 'O que inclui', opcoes: 'Escolhas', video: 'Vídeo',
-  referencia: 'Referência', fabricante: 'Fabricante', avisos: 'Avisos de segurança', energia: 'Etiqueta de energia',
+  referencia: 'Referência', fabricante: 'Fabricante', avisos: 'Avisos de segurança', energia: 'Etiqueta de energia', carregador: 'Carregador',
   categoria: 'Categoria', destaque: 'Em destaque na página inicial', novidade: 'Novidade', publicado: 'Publicado no site', ordem: 'Posição na lista',
   pedeModelo: 'Pede o modelo do telemóvel', peso: 'Peso (kg)',
 });
@@ -609,6 +622,20 @@ export function problemasDoArtigo(a, ctx = {}) {
       const falta = CAMPOS_ENERGIA.filter((k) => vazio(ene[k]));
       if (classeBoa && numeroBom && falta.length === 1 && noSite(a)) {
         lembra('energia:incompleta', `energia.${falta[0]}`, 'A etiqueta de energia está incompleta: o site só a mostra com a classe e o número.');
+      }
+    }
+  }
+  const car = a.carregador;
+  if (!ausente(car)) {
+    if (!eObjecto(car)) avisa('carregador', 'carregador', 'O carregador não está gravado como deve ser: escolhe-o outra vez.');
+    else {
+      const trazBom = vazio(car.incluido) || (typeof car.incluido === 'string' && Object.hasOwn(CARREGADOR_NA_CAIXA, car.incluido));
+      const potenciaBoa = vazio(car.potencia) || (typeof car.potencia === 'string' && potenciaDoCarregador(car.potencia) !== null);
+      if (!trazBom) avisa('carregador.incluido', 'carregador.incluido', 'Diz se traz carregador na caixa: sim ou não.');
+      if (!potenciaBoa) avisa('carregador.potencia', 'carregador.potencia', 'A potência do carregador escreve-se como está na caixa (ex.: 5-25 W USB PD).');
+      const falta = CAMPOS_CARREGADOR.filter((k) => vazio(car[k]));
+      if (trazBom && potenciaBoa && falta.length === 1 && noSite(a)) {
+        lembra('carregador:incompleto', `carregador.${falta[0]}`, falta[0] === 'potencia' ? 'Falta a potência do carregador: está no desenho da caixa.' : 'Falta dizer se traz carregador na caixa.');
       }
     }
   }

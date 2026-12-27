@@ -623,6 +623,25 @@ teste('a etiqueta de energia: ao pé do preço, na ficha e no cartão, só com a
   assert.match(ler3('loja/samsung/index.html'), /class="energia__seta"/);
   for (const f of ['fones-p9', 'iphone-13-128gb-recondicionado', 'huawei-watch-d2']) assert.doesNotMatch(ler3(`produtos/${f}/index.html`).match(/<div class="produto__preco">[\s\S]*?<\/div>/)[0], /energia|EPREL/i, f);
 });
+teste('o carregador: ao pé do preço, se vem na caixa e a potência, cada um só quando está certo', () => {
+  const pasta = copia('carregador', (p) => {
+    json(p, 'content/produtos/samsung-galaxy-s25-128gb.json', (a) => { a.carregador = { incluido: 'nao', potencia: '5-25w usb pd' }; });
+    json(p, 'content/produtos/fones-p9.json', (a) => { a.carregador = { incluido: 'sim', potencia: '' }; });
+    json(p, 'content/produtos/huawei-watch-d2.json', (a) => { a.carregador = { incluido: 'talvez', potencia: '25 W' }; });
+    json(p, 'content/produtos/iphone-13-128gb-recondicionado.json', (a) => { a.carregador = { incluido: '', potencia: '2.5 a 10 W' }; });
+  });
+  assert.equal(construir(pasta).codigo, 0);
+  const preco = (f) => fs.readFileSync(path.join(pasta, `_site/produtos/${f}/index.html`), 'utf8').match(/<div class="produto__preco">[\s\S]*?<\/div>/)[0];
+  const completo = preco('samsung-galaxy-s25-128gb');
+  assert.match(completo, /<path d="M0 0l16 22" stroke-width="\.9"\/>/, 'não traz: o desenho vai cortado');
+  assert.match(completo, /class="carga__potencia"[\s\S]*?>5 – 25<\/text>[\s\S]*?>W<\/text>[\s\S]*?>USB PD<\/text>/);
+  assert.match(completo, /<span>Não traz carregador<br>Carrega com 5 a 25 W, USB PD<\/span>/);
+  const soCaixa = preco('fones-p9');
+  assert.ok(soCaixa.includes('<span>Traz carregador</span>') && !soCaixa.includes('M0 0l16 22') && !soCaixa.includes('carga__potencia'));
+  const soPotencia = preco('iphone-13-128gb-recondicionado');
+  assert.ok(soPotencia.includes('<span>Carrega com 2,5 a 10 W</span>') && !soPotencia.includes('carga__caixa') && !soPotencia.includes('USB PD'));
+  for (const f of ['huawei-watch-d2', 'pelicula-vidro']) assert.doesNotMatch(preco(f), /class="carga/, f);
+});
 teste('um relógio que mede a tensão manda ler as instruções; os outros artigos não', () => {
   const pasta = copia('tensao', (p) => json(p, 'content/produtos/huawei-watch-d2.json', (a) => { a.caracteristicas = ['Medição da pressão arterial']; }));
   assert.equal(construir(pasta).codigo, 0);

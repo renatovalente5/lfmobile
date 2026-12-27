@@ -2,7 +2,7 @@
 // horário e as peças legais comuns.
 import { esc, euros, precoDe, dataPorExtenso, numeroWhatsApp } from './util.mjs';
 import { icones } from './icones.mjs';
-import { temSuplementos, estadoDe, disponibilidadeDe, compravel, ESTADOS, linhasDe, categoriasDoArtigo } from '../lib/regras.mjs';
+import { temSuplementos, estadoDe, disponibilidadeDe, compravel, ESTADOS, linhasDe, categoriasDoArtigo, CARREGADOR_NA_CAIXA, potenciaDoCarregador } from '../lib/regras.mjs';
 import { livroReclamacoes, VERSAO as LEGAL_COMUM_VERSAO } from '../../legal-comum/index.mjs';
 
 /* AS PEÇAS DA BIBLIOTECA legal-comum (a cópia está em legal-comum/, instalada por
@@ -127,6 +127,25 @@ export function energiaNaFicha(p) {
   const registo = 'https://eprel.ec.europa.eu';
   const grupo = 'smartphonestablets20231669';
   return `<p class="energia"><a class="energia__etiqueta" href="${registo}/labels/${grupo}/Label_${e.eprel}.png" target="_blank" rel="noopener" title="Ver a etiqueta de energia">${setaEnergia(p)}</a><a href="${registo}/fiches/${grupo}/Fiche_${e.eprel}_PT.pdf" target="_blank" rel="noopener">Ficha de informação do produto</a></p>`;
+}
+
+/* O CARREGADOR dos aparelhos novos, ao pé do preço (Decreto-Lei 57/2017, anexo I-A, partes III e IV; 27 dez 2026): o
+   desenho que diz se vem na caixa (cortado, se não vem) e o da potência que o aparelho pede, com as proporções da lei
+   (aqui, a = 12; o lado do carregador tem de ter 7 mm ou mais, e a folha de estilos dá-lhe 44 px). O artigo diz os
+   dois: "carregador": { "incluido": "nao", "potencia": "5 – 25 W USB PD" }. Mostra-se só o que estiver certo, e o
+   texto ao lado diz o mesmo por palavras. */
+const FICHA_ELETRICA = (x, y) => `<path d="M${x + 3.5} ${y}h1v3h-1zM${x + 7.5} ${y}h1v3h-1zM${x + 2} ${y + 3}h8v3h-8z"/><rect x="${x}" y="${y + 6}" width="12" height="12" rx=".5"/>`;
+export function carregadorNaFicha(p) {
+  const traz = Object.hasOwn(CARREGADOR_NA_CAIXA, String(p.carregador?.incluido)) ? p.carregador.incluido : null;
+  const w = potenciaDoCarregador(p.carregador?.potencia);
+  if (!traz && !w) return '';
+  const svg = (classe, larg, alt, dentro) => `<svg class="${classe}" viewBox="-.2 -.2 ${larg + .4} ${alt + .4}" aria-hidden="true" focusable="false"><g fill="#fff" stroke="#000" stroke-width=".35">${dentro}</g></svg>`;
+  const caixa = traz ? svg('carga__caixa', 16, 22, `<path d="M0 0h16v22H0z"/>${FICHA_ELETRICA(2, 2)}${traz === 'nao' ? '<path d="M0 0l16 22" stroke-width=".9"/>' : ''}`) : '';
+  const intervalo = w ? `${w.min} – ${w.max}` : '';
+  const letra = (y, tamanho, t) => `<text x="6" y="${y}" font-size="${tamanho}">${t}</text>`;
+  const potencia = w ? svg('carga__potencia', 12, 18, `${FICHA_ELETRICA(0, 0)}<g fill="#000" stroke="none" font-family="Calibri, Carlito, Arial, sans-serif" font-weight="700" text-anchor="middle">${letra(10, intervalo.length > 6 ? 2.6 : 3.4, intervalo)}${letra(13.7, 3.4, 'W')}${w.usbpd ? letra(16.8, 2.3, 'USB PD') : ''}</g>`) : '';
+  const frases = [traz ? (traz === 'nao' ? 'Não traz carregador' : 'Traz carregador') : '', w ? `Carrega com ${w.min} a ${w.max} W${w.usbpd ? ', USB PD' : ''}` : ''].filter(Boolean);
+  return `<p class="carga">${caixa}${potencia}<span>${frases.join('<br>')}</span></p>`;
 }
 
 export function cartaoProduto(ctx, p, { tamanhos = '(min-width: 1200px) 260px, (min-width: 700px) 30vw, 46vw', titulo = 'h3' } = {}) {
