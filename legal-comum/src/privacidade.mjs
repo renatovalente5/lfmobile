@@ -404,7 +404,7 @@ export function fraseFormularioHtml({ urlPolitica, meses, finalidade = 'responde
 }
 
 export const FRASE_FOTOGRAFIAS =
-  'Publicamos fotografias de clientes e dos seus pedidos só com autorização escrita, dada para este fim; pode retirá-la a qualquer momento por email.';
+  'Se aparecer numa fotografia do site ou das nossas redes e quiser que a tiremos, escreva-nos.';
 
 /**
  * Página de Facebook ou perfil de Instagram: corresponsabilidade pelas estatísticas («Page Insights»). Diz só o que o
@@ -440,7 +440,7 @@ export function fraseVideovigilancia({ responsavel, dias = 30 } = {}) {
 export const FRASE_VIDEOVIGILANCIA = fraseVideovigilancia();
 
 export const FRASE_REPOSITORIO_PUBLICO =
-  'Os ficheiros deste site estão num repositório público (GitHub), e o histórico desse repositório guarda as versões anteriores das páginas. Por isso só publicamos nomes ou fotografias de clientes com autorização, e o que nos envia por formulário ou email nunca entra no repositório.';
+  'Os ficheiros deste site estão num repositório público (GitHub), e o histórico desse repositório guarda as versões anteriores das páginas. As mensagens que nos envia não entram nesse repositório. Se vir no site o seu nome ou uma fotografia sua e quiser que os tiremos, escreva-nos.';
 
 /** Os direitos (RGPD, arts. 15.º a 22.º), o prazo de um mês (art. 12.º, n.º 3) e a reclamação à CNPD (art. 77.º). */
 export const DIREITOS = Object.freeze([
@@ -480,7 +480,7 @@ export function direitosHtml({ email, classe = 'direitos' }) {
  */
 export const prazos = Object.freeze({
   pedidosDeContacto: { texto: 'Pedidos de contacto e orçamentos: enquanto fizerem falta para responder e tratar do pedido.' },
-  encomendas: { anos: 10, texto: 'Encomendas e faturas: 10 anos, por obrigação fiscal (CIVA, art. 52.º).' },
+  encomendas: { anos: 10, texto: 'Encomendas: o tempo que a lei obriga; as faturas ficam 10 anos (CIVA, art. 52.º).' },
   registosTecnicos: { dias: 90, texto: 'Registos técnicos de acesso ao site: 90 dias.' },
 });
 

@@ -23,6 +23,7 @@ export const AVISOS = Object.freeze({
   vela: 'Não deixar a vela acesa sem ninguém a ver. Usar numa base estável que aguente o calor, longe de crianças, animais e tudo o que arda.',
   'vela-enfeitada': 'Afastar da chama os laços, as flores e os outros enfeites antes de acender. Não deixar a vela acesa sem ninguém a ver, nem perto de crianças, animais ou de algo que arda.',
   chama: 'Leva chama e fica quente. Usar numa base estável que aguente o calor, longe de crianças, animais e tudo o que arda, e nunca sem ninguém a ver.',
+  incenso: 'O incenso fica em brasa e a cinza cai quente. Usar numa base estável que aguente o calor, longe de crianças, animais e tudo o que arda, e nunca sem ninguém a ver.',
   'cera-que-parece-comida': 'É cera, não se come. Manter fora do alcance das crianças e dos animais.',
   // ——— lembranças ———
   'nao-se-come': 'Não se come. Manter fora do alcance das crianças pequenas.',
@@ -44,6 +45,7 @@ const EM_INGLES = Object.freeze({
   vela: 'Never leave a burning candle unattended. Use a stable, heat-resistant base, away from children, pets and anything that can burn.',
   'vela-enfeitada': 'Move ribbons, flowers and other decorations away from the flame before lighting. Never leave a burning candle unattended, or near children, pets or anything that can burn.',
   chama: 'Holds a flame and gets hot. Use it on a stable, heat-resistant base, away from children, pets and anything that can burn, and never unattended.',
+  incenso: 'Incense smoulders and the ash falls hot. Use it on a stable, heat-resistant base, away from children, pets and anything that can burn, and never unattended.',
   'cera-que-parece-comida': 'This is wax, not food. Keep out of reach of children and pets.',
   'nao-se-come': 'Not edible. Keep out of small children’s reach.',
   ambientador: 'Do not drink. Keep out of reach of children and pets.',
@@ -62,6 +64,7 @@ const EM_FRANCES = Object.freeze({
   vela: 'Ne jamais laisser une bougie allumée sans surveillance. Utiliser un support stable résistant à la chaleur, loin des enfants, des animaux et de tout ce qui peut brûler.',
   'vela-enfeitada': 'Éloigner de la flamme les rubans, les fleurs et les autres décorations avant d’allumer. Ne jamais laisser une bougie allumée sans surveillance, ni près des enfants, des animaux ou de ce qui peut brûler.',
   chama: 'Contient une flamme et devient chaud. Utiliser sur un support stable résistant à la chaleur, loin des enfants, des animaux et de tout ce qui peut brûler, et jamais sans surveillance.',
+  incenso: 'L’encens reste incandescent et la cendre tombe chaude. L’utiliser sur un support stable qui résiste à la chaleur, loin des enfants, des animaux et de tout ce qui peut brûler, et jamais sans surveillance.',
   'cera-que-parece-comida': 'C’est de la cire, cela ne se mange pas. Garder hors de portée des enfants et des animaux.',
   'nao-se-come': 'Ne se mange pas. Garder hors de portée des jeunes enfants.',
   ambientador: 'Ne pas boire. Garder hors de portée des enfants et des animaux.',

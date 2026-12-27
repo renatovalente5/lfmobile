@@ -31,7 +31,8 @@ export const BOTAO_ENCOMENDA = 'Encomendar e pagar';
  * @param {string} [opcoes.confirmacaoTexto] a frase do próprio site para este passo, quando os emails dele são outros
  *   (texto simples, não HTML): assim nenhum site precisa de trocar a frase da biblioteca por fora
  * @param {string} [opcoes.prazoConfirmacao='5 dias'] só com confirmacao = 'anexo'
- * @param {string} [opcoes.arquivo='10 anos'] quanto tempo o contrato fica arquivado (obrigação fiscal)
+ * @param {string} [opcoes.arquivo='o tempo que a lei obriga'] quanto tempo o contrato fica arquivado. «10 anos» só quando a
+ *   loja guarda mesmo a encomenda esse tempo: os servidores das encomendas apagam-na aos 400 dias (1.3.3)
  * @param {string} [opcoes.classe='como-encomendar']
  * @returns {string} HTML (uma lista ordenada)
  */
@@ -43,7 +44,7 @@ export function COMO_SE_FAZ_A_ENCOMENDA({
   confirmacao = 'ligacao',
   confirmacaoTexto = '',
   prazoConfirmacao = '5 dias',
-  arquivo = '10 anos',
+  arquivo = 'o tempo que a lei obriga',
   classe = 'como-encomendar',
 } = {}) {
   if (!['site', 'whatsapp', 'email'].includes(canal)) throw new Error(`Canal desconhecido: ${canal} (usa 'site', 'whatsapp' ou 'email')`);
@@ -55,8 +56,8 @@ export function COMO_SE_FAZ_A_ENCOMENDA({
   }[canal];
   const passo3 = {
     site: `A encomenda fica feita quando carrega em «${BOTAO_ENCOMENDA}».`,
-    whatsapp: 'A encomenda fica feita quando confirma, por mensagem, o resumo que lhe enviamos com os artigos, o total com IVA e a forma de pagamento.',
-    email: 'A encomenda fica feita quando confirma, por email, o resumo que lhe enviamos com os artigos, o total com IVA e a forma de pagamento.',
+    whatsapp: 'A encomenda fica feita quando confirma, por mensagem, o resumo que lhe enviamos com os artigos, o total com impostos e a forma de pagamento.',
+    email: 'A encomenda fica feita quando confirma, por email, o resumo que lhe enviamos com os artigos, o total com impostos e a forma de pagamento.',
   }[canal];
   // O passo 4 diz o que o site faz mesmo (1.2.0): até aí prometia sempre «as condições inteiras em anexo», e quase
   // nenhum site as mandava. No WhatsApp, a mensagem já escrita tem de levar a ligação para os termos.
@@ -70,7 +71,7 @@ export function COMO_SE_FAZ_A_ENCOMENDA({
   const pag = pagamentos.length ? ` Pode pagar por ${pagamentos.map(esc).join(', ')}.` : '';
   const passos = [
     passo1,
-    'Antes de confirmar, vê o resumo com os artigos, as quantidades, o preço total com IVA e os portes, e pode corrigir qualquer erro.',
+    'Antes de confirmar, vê o resumo com os artigos, as quantidades, o preço total com impostos e os portes, e pode corrigir qualquer erro.',
     passo3 + pag,
     passo4,
     `O contrato é feito em ${linguas.map(esc).join(' ou ')}. Guardamos a encomenda e a confirmação durante ${esc(arquivo)} e pode pedir-nos uma cópia a qualquer momento.`,
@@ -166,7 +167,7 @@ function totais(encomenda) {
 }
 
 /**
- * O texto pré-preenchido para o WhatsApp: os artigos, os portes, o total com IVA e os dados de entrega.
+ * O texto pré-preenchido para o WhatsApp: os artigos, os portes, o total e os dados de entrega.
  * A loja responde com o resumo e o cliente confirma por mensagem (DL 24/2014, art. 5.º, n.º 3).
  * @param {object} encomenda
  * @param {{ nome: string, quantidade?: number, preco: number, referencia?: string }[]} encomenda.artigos
@@ -182,7 +183,7 @@ export function TEXTO_ENCOMENDA_WHATSAPP(encomenda = {}) {
   if (!artigos.length) throw new Error('A encomenda não tem artigos');
   const linhas = ['Olá! Quero fazer esta encomenda:', 'Artigos:', ...linhasArtigos(artigos)];
   if (portes > 0) linhas.push(`Portes: ${formatarEuros(portes)}`);
-  linhas.push(`Total com IVA: ${formatarEuros(total)}`);
+  linhas.push(`Total: ${formatarEuros(total)}`);
   if (encomenda.nome) linhas.push(`Nome: ${encomenda.nome}`);
   if (encomenda.morada) linhas.push(`Entrega: ${encomenda.morada}`);
   if (encomenda.notas) linhas.push(`Notas: ${encomenda.notas}`);
@@ -230,7 +231,7 @@ export function CONFIRMACAO_MODELO(encomenda = {}) {
     'Artigos:',
     ...linhasArtigos(artigos),
     `Portes: ${formatarEuros(portes)}`,
-    `Total com IVA: ${formatarEuros(total)}`,
+    `Total: ${formatarEuros(total)}`,
     `Prazo de entrega: ${encomenda.prazoEntrega || 'até 30 dias'}`,
     `Pagamento: ${encomenda.pagamento || 'conforme combinado'}`,
     '',
