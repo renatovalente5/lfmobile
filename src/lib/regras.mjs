@@ -98,7 +98,7 @@ export const CAMPOS_ARTIGO = Object.freeze([
   'nome', 'nomeCurto', 'marca', 'fotos', 'resumo', 'descricao',
   'preco', 'precoAnterior', 'promocaoDesde', 'promocaoAte',
   'estado', 'disponibilidade', 'caracteristicas', 'inclui', 'opcoes', 'pedeModelo', 'video',
-  'referencia', 'fabricante', 'avisos', 'peso',
+  'referencia', 'fabricante', 'avisos', 'energia', 'peso',
   'categoria', 'destaque', 'novidade', 'publicado', 'ordem',
 ]);
 /* A informação legal de cada artigo, toda opcional e só mostrada na ficha quando está
@@ -107,6 +107,11 @@ export const CAMPOS_ARTIGO = Object.freeze([
    de início da promoção (DL 70/2007, art. 5.º: o período e o preço mais baixo dos 30 dias
    anteriores). */
 export const CAMPOS_FABRICANTE = Object.freeze(['nome', 'morada', 'email']);
+/* A etiqueta de energia dos telemóveis e tablets novos (Regulamento Delegado (UE) 2023/1669, desde 20 jun 2025):
+   a classe e o número no registo europeu (EPREL), que está no código QR da etiqueta da caixa. A ficha só a mostra
+   com os dois. */
+export const CAMPOS_ENERGIA = Object.freeze(['classe', 'eprel']);
+export const CLASSES_ENERGIA = Object.freeze(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
 /* Sempre escritos pelo painel, com o valor explícito. Ausentes valem o valor por
    omissão (é o que o gerador faz). */
 export const BOOLEANOS_ARTIGO = Object.freeze(['destaque', 'novidade', 'publicado', 'pedeModelo']);
@@ -136,7 +141,7 @@ export const NOMES_CAMPOS = Object.freeze({
   nome: 'Nome do artigo', nomeCurto: 'Nome curto', marca: 'Marca', fotos: 'Fotografias', resumo: 'Frase curta', descricao: 'Descrição',
   preco: 'Preço', precoAnterior: 'Preço anterior', promocaoAte: 'Fim da promoção', promocaoDesde: 'Início da promoção',
   estado: 'Estado', disponibilidade: 'Disponibilidade', caracteristicas: 'Características', inclui: 'O que inclui', opcoes: 'Escolhas', video: 'Vídeo',
-  referencia: 'Referência', fabricante: 'Fabricante', avisos: 'Avisos de segurança',
+  referencia: 'Referência', fabricante: 'Fabricante', avisos: 'Avisos de segurança', energia: 'Etiqueta de energia',
   categoria: 'Categoria', destaque: 'Em destaque na página inicial', novidade: 'Novidade', publicado: 'Publicado no site', ordem: 'Posição na lista',
   pedeModelo: 'Pede o modelo do telemóvel', peso: 'Peso (kg)',
 });
@@ -590,6 +595,20 @@ export function problemasDoArtigo(a, ctx = {}) {
       const dados = CAMPOS_FABRICANTE.filter((k) => temTexto(fab[k]));
       if (dados.length && dados.length < CAMPOS_FABRICANTE.length && noSite(a)) {
         lembra('fabricante:incompleto', `fabricante.${CAMPOS_FABRICANTE.find((k) => !temTexto(fab[k]))}`, 'O fabricante está incompleto: a lei pede o nome, a morada e o email (Regulamento (UE) 2023/988, art. 19.º). Até estar completo, a ficha não mostra o fabricante.');
+      }
+    }
+  }
+  const ene = a.energia;
+  if (!ausente(ene)) {
+    if (!eObjecto(ene)) avisa('energia', 'energia', 'A etiqueta de energia não está gravada como deve ser: escreve-a outra vez.');
+    else {
+      const classeBoa = vazio(ene.classe) || CLASSES_ENERGIA.includes(ene.classe);
+      const numeroBom = vazio(ene.eprel) || (typeof ene.eprel === 'string' && /^\d{4,9}$/.test(ene.eprel));
+      if (!classeBoa) avisa('energia.classe', 'energia.classe', 'A classe da etiqueta de energia é uma letra, de A a G.');
+      if (!numeroBom) avisa('energia.eprel', 'energia.eprel', 'O número da etiqueta de energia só tem algarismos, de 4 a 9 (ex.: 2364744).');
+      const falta = CAMPOS_ENERGIA.filter((k) => vazio(ene[k]));
+      if (classeBoa && numeroBom && falta.length === 1 && noSite(a)) {
+        lembra('energia:incompleta', `energia.${falta[0]}`, 'A etiqueta de energia está incompleta: o site só a mostra com a classe e o número.');
       }
     }
   }
