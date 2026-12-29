@@ -181,6 +181,14 @@ const resumo = (buf) => crypto.createHash('sha256').update(buf).digest('hex').sl
 for (const f of fs.readdirSync(path.join(RAIZ, '.cache/imagens'))) {
   if (f !== 'manifesto.json' && !f.endsWith('.resumo')) copiar(path.join(RAIZ, '.cache/imagens', f), path.join(SAIDA, 'assets/img', f));
 }
+/* O ícone do separador e o do ecrã do iPhone: só o símbolo do logótipo (o «LF» com o telemóvel), que o logótipo inteiro não se lê
+   a 16 px (29 dez 2026, o Renato). Já feitos à medida, em media/marca/icone-*.png. Aqui e não no imagens.py: mexer nele
+   muda o nome de todos os cartões de partilha. */
+for (const k of [32, 48, 'apple']) {
+  const buf = fs.readFileSync(path.join(RAIZ, `media/marca/icone-${k}.png`));
+  manifesto.logo.icones[k] = `icone-${resumo(buf)}-${k}.png`;
+  fs.writeFileSync(path.join(SAIDA, 'assets/img', manifesto.logo.icones[k]), buf);
+}
 for (const f of fs.readdirSync(path.join(RAIZ, 'src/fontes'))) copiar(path.join(RAIZ, 'src/fontes', f), path.join(SAIDA, 'assets/fontes', f));
 
 // o aviso oficial da garantia: byte a byte o da Comissão (media/legal/LEIA.md)

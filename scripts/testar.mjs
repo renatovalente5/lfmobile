@@ -14,6 +14,7 @@
 // publicação neste passo (achado ao fazer o painel). Um problema no conteúdo verdadeiro pára no passo
 // seguinte, o do gerador, que escreve as razões para o painel (::error).
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -288,6 +289,20 @@ teste('a pré-visualização constrói com --base, fecha-se aos motores de busca
     const html = fs.readFileSync(f, 'utf8');
     assert.doesNotMatch(html, /obriga[çc][ãa]o de pagar/i, f);
     assert.match(html, /<html lang="pt-PT"( class="na-capa")?>/, f);
+  }
+});
+/* (29 dez 2026, o Renato) O separador e o ecrã do iPhone levam só o símbolo do logótipo (o «LF» com o telemóvel):
+   o logótipo inteiro não se lê a 16 px. O resumo no nome, senão quem já cá esteve fica cerca de uma semana com
+   o antigo; e o do iPhone sem transparência, que ele pinta de preto. */
+teste('os ícones do separador e do iPhone são os de media/marca, com o resumo no nome', () => {
+  const pasta = path.join(temporaria, 'previa');   // a que o teste de cima construiu
+  const html = fs.readFileSync(path.join(pasta, '_site/index.html'), 'utf8');
+  for (const [k, liga] of [[32, 'rel="icon" type="image/png" sizes="32x32"'], [48, 'rel="icon" type="image/png" sizes="48x48"'], ['apple', 'rel="apple-touch-icon"']]) {
+    const feito = fs.readFileSync(path.join(pasta, `media/marca/icone-${k}.png`));
+    const nome = `icone-${crypto.createHash('sha256').update(feito).digest('hex').slice(0, 10)}-${k}.png`;
+    assert.ok(html.includes(`<link ${liga} href="/lfmobile/assets/img/${nome}">`), `a página não pede o media/marca/icone-${k}.png`);
+    assert.ok(feito.equals(fs.readFileSync(path.join(pasta, '_site', 'assets/img', nome))), `${nome}: não é o de media/marca`);
+    if (k === 'apple') assert.equal(feito[25] & 4, 0, 'o ícone do iPhone tem transparência');
   }
 });
 teste('a ficha de um artigo comprável tem o formulário do carrinho; a de um «confirmar» pergunta pelo WhatsApp; a película não se envia', () => {
