@@ -8,6 +8,9 @@
 //      --var SITE_URL:https://localhost:8792 --var CATALOGO_URL:https://lfmobile.pt/assets/catalogo.json
 //      --var STORE_EMAIL:dono@example.com --var PAINEL_SEGREDO:segredo-local-de-teste
 //      --var GOOGLE_CLIENTE:123456789012-ensaiolocal.apps.googleusercontent.com
+//    Com os pagamentos ligados no ar, junta-se --var MODO:encomenda (senão o checkout responde 503). E se um dos artigos
+//    que aqui se encomendam estiver esgotado no catálogo do ar (os fones-p9, a 30 dez 2026), o CATALOGO_URL aponta para
+//    uma cópia dele com o artigo à venda.
 // 2. O site, em https (o WebKit não guarda cookies Secure em http://localhost), depois de `node scripts/build.mjs`:
 //    wrangler dev --config wrangler.jsonc --port 8792 --local-protocol https
 //    (ao reiniciar um dos dois, parar ambos e apagar ~/.wrangler/registry/lfmobile-*: a ligação entre eles fica velha)
@@ -173,7 +176,8 @@ async function lerQR(ctx, svg) {
 }
 /* «Sair em todos» e «Apagar a conta» vivem nas «Definições da conta», fechadas (16 nov 2026): abrem-se primeiro. */
 async function definicoes(p) { if (!(await p.$eval('.conta__definicoes', (d) => d.open))) await p.click('.conta__definicoes summary'); }
-async function fecharJanela(p, valor = 'nao') { await p.click(`[data-conta-janela][open] button[value="${valor}"]`); await p.waitForSelector('[data-conta-janela][open]', { state: 'detached' }).catch(() => {}); await esperar(150); }
+/* A janela não ouve toques acabada de abrir (scripts/pente-fino-dois-toques.mjs): espera-se por ela, como quem a lê. */
+async function fecharJanela(p, valor = 'nao') { await esperar(650); await p.click(`[data-conta-janela][open] button[value="${valor}"]`); await p.waitForSelector('[data-conta-janela][open]', { state: 'detached' }).catch(() => {}); await esperar(150); }
 
 /* ================================================================== as provas, num motor */
 async function correr() {

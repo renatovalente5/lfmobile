@@ -112,6 +112,7 @@
   /* ---------------------------------------------------------------- a janela (perguntar, o código QR)
      Uma só <dialog> para tudo: o título, o texto (HTML já escapado por quem chama) e os botões. → o valor do botão. */
   const janela = $('[data-conta-janela]');
+  let aberta = 0;   // quando se abriu
   function abrirJanela({ titulo, texto, botoes }) {
     $('[data-janela-titulo]', janela).textContent = titulo;
     $('[data-janela-texto]', janela).innerHTML = texto;
@@ -121,8 +122,13 @@
       janela.addEventListener('close', fechar);
       janela.returnValue = '';
       if (typeof janela.showModal === 'function') janela.showModal(); else janela.setAttribute('open', '');
+      aberta = performance.now();
     });
   }
+  /* DOIS TOQUES SEGUIDOS em «Apagar a conta» apagavam-na (30 dez 2026): num telemóvel estreito, o botão que confirma
+     abre-se por baixo do mesmo dedo. Acabada de abrir, a janela ainda não ouve toques, nem nos botões nem fora; o
+     Escape fecha-a sempre. */
+  janela.addEventListener('click', (e) => { if (performance.now() - aberta < 600) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   // tocar fora da janela fecha-a (como «Cancelar»)
   janela.addEventListener('click', (e) => { if (e.target === janela) janela.close('nao'); });
 

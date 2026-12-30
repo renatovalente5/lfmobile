@@ -494,6 +494,9 @@ mudou: true }` e nada muda — sem isto, «Apagar a conta» apagava a outra. Sem
   ou feriado (abaixo).
 - **Apagar a conta** guarda as datas das ofertas entregues: as películas do site contam das encomendas, que ficam, e sem
   isso a mesma oferta voltava depois de apagar e entrar outra vez.
+- **Dois toques seguidos** em «Apagar a conta» (30 dez 2026) apagavam-na: num telemóvel estreito o botão que confirma
+  abre-se por baixo do dedo. A janela não ouve toques nos primeiros 600 ms. A prova é a
+  `scripts/pente-fino-dois-toques.mjs` (Chromium e WebKit, sem servidores; não corre na CI).
 - **Por fazer (decisões):** as encomendas guardam-se 400 dias, mas as garantias correm 18 a 36 meses (depois disso a
   conta já não as mostra, e as películas do site deixam de contar no cartão); uma encomenda levantada não se anula no
   painel (uma devolução continua a contar no cartão); o código QR é o resumo do email (não se renova).
