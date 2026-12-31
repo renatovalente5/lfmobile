@@ -124,6 +124,93 @@ test('a ficha do painel traz a encomenda inteira; um id que não existe, 404', a
   assert.equal((await pedir(worker, env, 'POST', `/painel/encomendas/${encomenda}`, { cabecalhos: bearer(), corpo: {} })).status, 405);
 });
 
+/* ---------------------------------------------------------------- todas, para o ficheiro */
+
+/* As encomendas todas, lote a lote, como o painel as pede. */
+async function todas(env) {
+  const lotes = [];
+  let cursor = '';
+  do {
+    const r = await pedir(worker, env, 'GET', `/painel/exportar${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, { cabecalhos: bearer() });
+    assert.equal(r.status, 200, r.texto);
+    lotes.push(r.json.encomendas);
+    cursor = r.json.cursor;
+  } while (cursor);
+  assert.equal(cursor, null);
+  return lotes;
+}
+
+test('exportar: todas as encomendas, 40 de cada vez, até o cursor acabar: nenhuma falta nem se repete', async () => {
+  const env = envFalso();
+  assert.deepEqual((await pedir(worker, env, 'GET', '/painel/exportar', { cabecalhos: bearer() })).json, { encomendas: [], cursor: null }, 'ainda sem nenhuma');
+  const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const numeros = Array.from({ length: 85 }, (_, i) => `LF-202701${String(1 + (i % 28)).padStart(2, '0')}-${A[i % 32]}${A[Math.floor(i / 32)]}AAAA`);
+  for (const n of numeros) await env.ORDERS.put(`order:${n}`, JSON.stringify({ encomenda: n, cliente: { nome: `Conceição ${n}` } }), { metadata: { estado: 'paga' } });
+  await env.ORDERS.put('session:cs_x', numeros[0]);
+  const lotes = await todas(env);
+  assert.deepEqual(lotes.map((l) => l.length), [40, 40, 5]);
+  assert.deepEqual(lotes.flat().map((e) => e.encomenda).sort(), [...numeros].sort());
+  assert.ok(lotes.flat().every((e) => e.cliente.nome === `Conceição ${e.encomenda}`));
+});
+
+test('exportar: cada encomenda inteira e como está agora, mesmo que a lista ainda a mostre como estava', async () => {
+  rede = redeFalsa({ catalogo: catalogoBase() });
+  const env = envFalso();
+  const x = await registar(worker, env);
+  const chave = `order:${x.encomenda}`, copia = env.ORDERS.dados.get(chave);
+  const nota = await pedir(worker, env, 'POST', `/painel/encomendas/${x.encomenda}/nota`, { cabecalhos: bearer(), corpo: { texto: 'Para a Conceição; ela disse «sim» e "já"\nObrigada!', por: 'loja@exemplo.pt' } });
+  assert.equal(nota.status, 200, nota.texto);
+  assert.equal((await pedir(worker, env, 'POST', `/painel/encomendas/${x.encomenda}/estado`, { cabecalhos: bearer(), corpo: { estado: 'paga', por: 'loja@exemplo.pt' } })).status, 200);
+  // a cópia do KV atrasa-se: a lista ainda diz o estado de antes
+  env.ORDERS.dados.set(chave, copia);
+  assert.notEqual((await pedir(worker, env, 'GET', '/painel/encomendas', { cabecalhos: bearer() })).json.encomendas[0].estado, 'paga');
+  const [[e]] = await todas(env);
+  assert.deepEqual(e, (await pedir(worker, env, 'GET', `/painel/encomendas/${x.encomenda}`, { cabecalhos: bearer() })).json);
+  assert.equal(e.estado, 'paga');
+  assert.match(e.notas_painel.at(-1).texto, /^Para a Conceição; ela disse «sim» e "já"\s+Obrigada!$/);
+});
+
+test('exportar: uma que se apagou entre a lista e a leitura salta-se', async () => {
+  rede = redeFalsa({ catalogo: catalogoBase() });
+  const env = envFalso();
+  const x = await registar(worker, env);
+  const apagada = 'order:LF-20260101-ZZZZZZ', listar = env.ORDERS.list;
+  await env.ORDERS.put(apagada, '{}', { metadata: { estado: 'paga' } });
+  env.ORDERS.list = async (o) => { const r = await listar(o); await env.ORDERS.delete(apagada); return r; };
+  assert.deepEqual((await todas(env)).flat().map((e) => e.encomenda), [x.encomenda]);
+});
+
+test('exportar: uma que não se consegue ler falha o lote inteiro, sem dados de ninguém nos registos', async (t) => {
+  rede = redeFalsa({ catalogo: catalogoBase() });
+  const env = envFalso();
+  const x = await registar(worker, env);
+  const { cliente } = (await pedir(worker, env, 'GET', `/painel/encomendas/${x.encomenda}`, { cabecalhos: bearer() })).json;
+  const dados = [...Object.values(cliente), x.chave].filter((v) => typeof v === 'string' && v);
+  assert.ok(dados.length > 3, dados.join());
+  const ditas = [], verdadeira = console.error;
+  console.error = (...o) => { ditas.push(o.map(String).join(' ')); };
+  t.after(() => { console.error = verdadeira; });
+  const get = env.ENCOMENDA.get;
+  env.ENCOMENDA.get = (nome) => (nome === x.encomenda ? { fetch: async () => { throw new Error('em baixo'); } } : get(nome));
+  const r = await pedir(worker, env, 'GET', '/painel/exportar', { cabecalhos: bearer() });
+  assert.equal(r.status, 500);
+  assert.deepEqual(Object.keys(r.json), ['erro']);
+  assert.match(ditas.join('\n'), /em baixo/);
+  for (const d of dados) assert.ok(!ditas.join('\n').includes(d), 'um dado do cliente ficou no registo');
+});
+
+test('exportar: só com o segredo, e só se lê', async () => {
+  rede = redeFalsa({ catalogo: catalogoBase() });
+  const env = envFalso();
+  const x = await registar(worker, env);
+  for (const cabecalhos of [{}, bearer('errado')]) {
+    const r = await pedir(worker, env, 'GET', '/painel/exportar', { cabecalhos });
+    assert.equal(r.status, 401);
+    assert.ok(!r.texto.includes(x.encomenda));
+  }
+  assert.equal((await pedir(worker, env, 'POST', '/painel/exportar', { cabecalhos: bearer(), corpo: {} })).status, 405);
+});
+
 test('mudar o estado: registada → paga → pronta → levantada, com o histórico, as notas e os emails', async () => {
   rede = redeFalsa({ catalogo: catalogoBase() });
   const env = envFalso({ RESEND_API_KEY: 're_x', STORE_EMAIL: 'dono@exemplo.pt' });

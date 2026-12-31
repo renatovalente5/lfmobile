@@ -215,6 +215,10 @@ confirmar).
   cliente.telefone, criada_em, actualizada_em, linhas: [{ nome, qtd }]`). `q` procura no id, no
   nome, no email e no telefone (sem acentos nem maiúsculas). Até 200; o resto por `?pagina=`.
 - `GET /painel/encomendas/<id>` → a encomenda inteira.
+- `GET /painel/exportar?cursor=` → `{ encomendas: [inteiras…], cursor }`: todas, para o ficheiro que a loja descarrega
+  no painel. Vêm 40 de cada vez, pela ordem do número, cada uma como está nesse momento; pede-se outra vez com o `cursor`
+  que veio, até ele vir `null`. Se uma não se conseguir ler, falha o pedido inteiro: não sai um ficheiro com encomendas a
+  menos. A lista do KV atrasa-se até um minuto, e uma encomenda acabada de fazer pode ainda não vir.
 - `POST /painel/encomendas/<id>/estado` `{ "estado": "enviada", "nota": "CTT RR123…", "por": "email do dono" }`
   → a encomenda inteira depois de mudar. Só as transições do painel (tabela acima); outra, 409.
   Manda o email ao cliente que a transição pede (§6) — `"avisar": false` não manda.

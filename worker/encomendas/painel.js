@@ -5,6 +5,7 @@
  *   GET  /painel/saude                    (?sondar=1: pergunta à ifthenpay se a chave de backoffice serve)
  *   GET  /painel/encomendas?estado=&desde=&ate=&q=&pagina=
  *   GET  /painel/encomendas/<id>
+ *   GET  /painel/exportar?cursor=          todas, inteiras, lote a lote (o ficheiro que a loja descarrega)
  *   POST /painel/encomendas/<id>/estado   { estado, nota?, por, avisar? }
  *   POST /painel/encomendas/<id>/nota     { texto, por }
  *   POST /painel/encomendas/<id>/reembolso { cents?, por, nota?, manual?, repetir?, avisar? }
@@ -39,6 +40,7 @@ export async function rotaPainel(request, env, url, caminho) {
   const resto = caminho.slice('/painel'.length);
   if (resto === '/saude') return request.method === 'GET' ? saude(env, url.searchParams.get('sondar') === '1') : json({ erro: 'Método não permitido.' }, 405);
   if (resto === '/encomendas') return request.method === 'GET' ? listar(env, url) : json({ erro: 'Método não permitido.' }, 405);
+  if (resto === '/exportar') return request.method === 'GET' ? exportar(env, url) : json({ erro: 'Método não permitido.' }, 405);
   if (resto === '/cupoes') return request.method === 'GET' ? json({ cupoes: await listarCupoes(env) }) : json({ erro: 'Método não permitido.' }, 405);
   if (resto === '/cartoes' || resto.startsWith('/cartoes/')) return rotaCartoes(request, env, url, resto);
   const rc = /^\/cupoes\/([^/]+)$/.exec(resto);
@@ -164,6 +166,17 @@ async function listar(env, url) {
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const fatia = itens.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   return json({ encomendas: fatia.map((x) => resumoDeMetadados(x.nome, x.m)), pagina, paginas, total });
+}
+
+/* TODAS AS ENCOMENDAS, INTEIRAS, para o ficheiro que a loja descarrega no painel. Vão em lotes, pela ordem dos números: o
+   plano gratuito dá 10 ms de CPU a cada pedido. Cada uma lê-se do objeto dela, por isso é a de agora, e não a da lista. O
+   `cursor` é o do KV, e vem a null no último lote. Uma que se apagou entre a lista e a leitura salta-se; uma que não se
+   consegue ler falha o lote inteiro: um ficheiro com encomendas a menos, sem ninguém o saber, era pior do que nenhum. */
+const POR_LOTE = 40;
+async function exportar(env, url) {
+  const r = await env.ORDERS.list({ prefix: 'order:', cursor: url.searchParams.get('cursor') || undefined, limit: POR_LOTE });
+  const lidas = await Promise.all(r.keys.map((k) => lerEncomenda(env, k.name.slice('order:'.length))));
+  return json({ encomendas: lidas.filter(Boolean), cursor: r.list_complete ? null : r.cursor });
 }
 
 /* ---------------------------------------------------------------- mudar o estado
